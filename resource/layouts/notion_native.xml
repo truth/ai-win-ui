@@ -1,0 +1,376 @@
+<!--
+  notion_native.xml
+  简页 NoteSpace —— 用 ai-win-ui 原生控件还原 notion-client-prototype.html 的 native 界面。
+  基准：workbuddy/notion-client-design/notion-client-prototype.html
+  启动：AI_WIN_UI_RENDERER=skia AI_WIN_UI_LAYOUT=layouts/notion_native.xml AI_WIN_UI_SIZE=1250x1063
+  逻辑尺寸 800x675；120DPI 引擎按 1.25 放大 -> 客户区约 1000x844。
+  全部图标走 icons/*.svg（SvgIcon + tint），无 emoji。
+-->
+<Panel width="1000" height="844" direction="column" background="#FFFFFF" alignItems="stretch" minWidth="0">
+
+  <!-- ============ 标题栏 ============ -->
+  <Panel width="1000" height="30" direction="row" background="#FAFAFA" padding="0,10,0,10" spacing="4" alignItems="center" flexShrink="0">
+    <Panel width="7" height="7" cornerRadius="3.5" background="#FF6059" flexShrink="0" />
+    <Panel width="7" height="7" cornerRadius="3.5" background="#FFBD2E" flexShrink="0" />
+    <Panel width="7" height="7" cornerRadius="3.5" background="#28CA42" flexShrink="0" />
+    <Spacer flexGrow="1" flexBasis="0" />
+    <Label text="简页 NoteSpace — 个人工作区" fontSize="8" color="#9AA0A8" />
+    <Spacer flexGrow="1" flexBasis="0" />
+  </Panel>
+
+  <!-- ============ shell ============ -->
+  <Panel direction="row" flexGrow="1" flexBasis="0" minWidth="0" alignItems="stretch">
+
+    <!-- 侧边栏 -->
+    <Panel width="200" direction="column" background="#F7F7F5" padding="6,6,6,6" spacing="4" alignItems="stretch" flexShrink="0" minWidth="0">
+
+      <!-- 工作区 -->
+      <Panel height="26" direction="row" background="#EFEFED" cornerRadius="5" padding="0,4,0,4" spacing="6" alignItems="center">
+        <Panel width="18" height="18" cornerRadius="5" background="#3C4250" alignItems="center" justifyContent="center" flexShrink="0">
+          <Label text="简" fontSize="8" color="#FFFFFF" />
+        </Panel>
+        <Label text="个人工作区" fontSize="9" color="#2F3437" bold="true" />
+        <Spacer flexGrow="1" flexBasis="0" />
+        <SvgIcon source="icons/chevron-down.svg" width="9" height="9" tint="#9AA0A8" />
+      </Panel>
+
+      <!-- 搜索 -->
+      <Panel height="22" direction="row" background="#FFFFFF" cornerRadius="5" padding="0,6,0,6" spacing="5" alignItems="center" border="1,#E9E9E6">
+        <SvgIcon source="icons/search.svg" width="10" height="10" tint="#90959E" />
+        <Label text="搜索" fontSize="8.5" color="#90959E" />
+        <Spacer flexGrow="1" flexBasis="0" />
+        <Label text="Ctrl K" fontSize="6.5" color="#9AA0A8" />
+      </Panel>
+
+      <!-- 快捷项 -->
+      <Panel direction="column" spacing="1" alignItems="stretch">
+        <Panel height="20" direction="row" padding="0,6,0,6" spacing="6" alignItems="center">
+          <SvgIcon source="icons/clock.svg" width="11" height="11" tint="#555C66" />
+          <Label text="更新" fontSize="8.5" color="#555C66" />
+        </Panel>
+        <Panel height="20" direction="row" padding="0,6,0,6" spacing="6" alignItems="center">
+          <SvgIcon source="icons/inbox.svg" width="11" height="11" tint="#555C66" />
+          <Label text="收件箱" fontSize="8.5" color="#555C66" />
+          <Spacer flexGrow="1" flexBasis="0" />
+          <Badge text="3" variant="primary" fontSize="6.5" />
+        </Panel>
+        <Panel height="20" direction="row" padding="0,6,0,6" spacing="6" alignItems="center">
+          <SvgIcon source="icons/settings.svg" width="11" height="11" tint="#555C66" />
+          <Label text="设置" fontSize="8.5" color="#555C66" />
+        </Panel>
+      </Panel>
+
+      <Panel height="1" background="#E8E8E5" flexShrink="0" />
+
+      <!-- 收藏 -->
+      <Panel direction="column" spacing="1" alignItems="stretch">
+        <Panel height="16" direction="row" padding="0,6,0,6" alignItems="center">
+          <Label text="收藏" fontSize="7" color="#9AA0A8" fontWeight="600" />
+        </Panel>
+        <Panel height="20" direction="row" padding="0,6,0,6" spacing="6" alignItems="center">
+          <SvgIcon source="icons/file.svg" width="11" height="11" tint="#4D545D" />
+          <Label text="产品需求文档" fontSize="8.5" color="#4D545D" />
+        </Panel>
+        <Panel height="20" direction="row" padding="0,6,0,6" spacing="6" alignItems="center">
+          <SvgIcon source="icons/calendar.svg" width="11" height="11" tint="#4D545D" />
+          <Label text="每周计划" fontSize="8.5" color="#4D545D" />
+        </Panel>
+      </Panel>
+
+      <!-- 私人 -->
+      <Panel direction="column" spacing="1" alignItems="stretch">
+        <Panel height="16" direction="row" padding="0,6,0,6" alignItems="center">
+          <Label text="私人" fontSize="7" color="#9AA0A8" fontWeight="600" />
+        </Panel>
+        <Panel height="20" direction="row" padding="0,6,0,6" spacing="5" alignItems="center">
+          <SvgIcon source="icons/chevron-down.svg" width="8" height="8" tint="#A6ABB3" />
+          <SvgIcon source="icons/rocket.svg" width="11" height="11" tint="#4D545D" />
+          <Label text="产品路线图" fontSize="8.5" color="#4D545D" />
+        </Panel>
+        <Panel height="20" direction="row" background="#E9EDFF" cornerRadius="5" padding="0,6,0,6" spacing="5" alignItems="center">
+          <SvgIcon source="icons/file.svg" width="11" height="11" tint="#3C56C9" />
+          <Label text="产品需求文档" fontSize="8.5" color="#3C56C9" bold="true" />
+        </Panel>
+        <Panel height="20" direction="row" padding="0,6,0,6" spacing="5" alignItems="center">
+          <SvgIcon source="icons/list.svg" width="11" height="11" tint="#4D545D" />
+          <Label text="每周计划" fontSize="8.5" color="#4D545D" />
+        </Panel>
+        <Panel height="20" direction="row" padding="0,6,0,6" spacing="5" alignItems="center">
+          <SvgIcon source="icons/chevron-right.svg" width="8" height="8" tint="#A6ABB3" />
+          <SvgIcon source="icons/book.svg" width="11" height="11" tint="#4D545D" />
+          <Label text="知识库" fontSize="8.5" color="#4D545D" />
+        </Panel>
+        <Panel height="20" direction="row" padding="0,6,0,6" spacing="5" alignItems="center">
+          <SvgIcon source="icons/chevron-right.svg" width="8" height="8" tint="#A6ABB3" />
+          <SvgIcon source="icons/palette.svg" width="11" height="11" tint="#4D545D" />
+          <Label text="设计系统" fontSize="8.5" color="#4D545D" />
+        </Panel>
+      </Panel>
+
+      <!-- 团队空间 -->
+      <Panel direction="column" spacing="1" alignItems="stretch">
+        <Panel height="16" direction="row" padding="0,6,0,6" alignItems="center">
+          <Label text="团队空间" fontSize="7" color="#9AA0A8" fontWeight="600" />
+        </Panel>
+        <Panel height="20" direction="row" padding="0,6,0,6" spacing="6" alignItems="center">
+          <SvgIcon source="icons/users.svg" width="11" height="11" tint="#4D545D" />
+          <Label text="研发协同" fontSize="8.5" color="#4D545D" />
+        </Panel>
+        <Panel height="20" direction="row" padding="0,6,0,6" spacing="6" alignItems="center">
+          <SvgIcon source="icons/box.svg" width="11" height="11" tint="#4D545D" />
+          <Label text="项目 A" fontSize="8.5" color="#4D545D" />
+        </Panel>
+      </Panel>
+
+      <Spacer flexGrow="1" flexBasis="0" />
+
+      <!-- 底部：存储 + 用户 -->
+      <Panel height="1" background="#E8E8E5" flexShrink="0" />
+      <Panel direction="column" padding="0,6,0,6" spacing="3" alignItems="stretch">
+        <Label text="本地存储 2.4 GB / 10 GB" fontSize="6.5" color="#9AA0A8" />
+        <Panel width="120" height="3" cornerRadius="1.5" background="#E5E6E4">
+          <Panel width="30" height="3" cornerRadius="1.5" background="#8FA2F2" />
+        </Panel>
+      </Panel>
+      <Panel height="24" direction="row" padding="0,6,0,6" spacing="6" alignItems="center">
+        <Avatar initials="我" size="14" background="#D9E2F8" color="#3F5CC0" />
+        <Label text="user@local · 离线可用" fontSize="7" color="#8B9099" />
+      </Panel>
+
+    </Panel>
+
+    <!-- 主区 -->
+    <Panel width="620" direction="column" flexGrow="0" flexShrink="0" background="#FFFFFF" alignItems="stretch" minWidth="0">
+
+      <!-- 顶栏 -->
+      <Panel width="620" height="36" direction="row" background="#FFFFFF" padding="0,12,0,12" spacing="6" alignItems="center" flexShrink="0">
+        <Label text="私人 / 产品需求文档" fontSize="8.5" color="#9AA0A8" ellipsis="true" flexGrow="1" flexBasis="0" minWidth="0" />
+        <Panel width="6" height="6" cornerRadius="3" background="#2E9E6B" flexShrink="0" />
+        <Label text="已保存" fontSize="7" color="#9AA0A8" flexShrink="0" />
+        <Panel width="20" height="18" background="transparent" alignItems="center" justifyContent="center" flexShrink="0">
+          <SvgIcon source="icons/star.svg" width="11" height="11" tint="#E8A317" />
+        </Panel>
+        <Panel width="42" height="18" background="transparent" direction="row" spacing="3" alignItems="center" justifyContent="center" flexShrink="0">
+          <SvgIcon source="icons/share.svg" width="11" height="11" tint="#78808B" />
+          <Label text="分享" fontSize="7.5" color="#78808B" />
+        </Panel>
+        <Panel width="58" height="18" background="transparent" direction="row" spacing="3" alignItems="center" justifyContent="center" flexShrink="0">
+          <SvgIcon source="icons/outline.svg" width="11" height="11" tint="#78808B" />
+          <Label text="功能分析" fontSize="7.5" color="#78808B" />
+        </Panel>
+        <Button text="大纲" width="40" height="18" fontSize="7.5" background="#4F6BED" foreground="#FFFFFF" cornerRadius="5" lockColors="true" flexShrink="0" />
+      </Panel>
+
+      <Panel height="1" background="#F0F0EE" flexShrink="0" />
+
+      <!-- 可滚动编辑区 -->
+      <ScrollViewer name="scroller" flexGrow="1" flexBasis="0" minWidth="0" scrollY="true" scrollX="false" showScrollbars="true" barThickness="6" background="#FFFFFF" trackColor="#F7F7F5" thumbColor="#D8D9D6">
+        <Panel width="600" direction="column" background="#FFFFFF" padding="20,0,24,20" spacing="2" alignItems="stretch">
+
+          <!-- 封面 -->
+          <Panel width="570" height="88" background="#E4EBFF" cornerRadius="6" alignItems="stretch" />
+
+          <!-- 页面图标 -->
+          <Panel width="36" height="36" direction="row" alignItems="center" justifyContent="center">
+            <SvgIcon source="icons/rocket.svg" width="22" height="22" tint="#59647A" />
+          </Panel>
+
+          <!-- 标题 -->
+          <Label text="产品需求文档" fontSize="22" color="#2F3437" bold="true" fontWeight="800" />
+          <Label text="创建于 2026-12-05 · 所有者 你 · 本地存储" fontSize="7" color="#A2A7AF" />
+
+          <!-- Callout -->
+          <Panel width="570" direction="row" background="#F4F6FF" cornerRadius="5" padding="8,8,8,8" spacing="7" alignItems="start">
+            <Panel width="3" height="34" background="#4F6BED" cornerRadius="1.5" flexShrink="0" />
+            <SvgIcon source="icons/lightbulb.svg" width="12" height="12" tint="#4F6BED" />
+            <Label text="这是简页 NoteSpace 的原生界面。按 Ctrl + K 打开搜索，输入 / 插入区块，点击左侧页面树切换文档。" fontSize="8.5" color="#555C66" lineHeight="1.6" flexGrow="1" flexBasis="0" minWidth="0" />
+          </Panel>
+
+          <!-- 正文段落 -->
+          <Label text="简页是一款本地优先的 Notion 风格桌面客户端：断网完整可用，数据留在自己的机器上，同时保留块编辑器与多视图数据库的效率。" fontSize="9" color="#2F3437" lineHeight="1.7" />
+
+          <!-- 一、核心目标 -->
+          <Label text="一、核心目标" fontSize="13" color="#2F3437" bold="true" fontWeight="700" />
+          <Panel width="570" height="20" direction="row" spacing="7" alignItems="center">
+            <Panel width="12" height="12" cornerRadius="3" background="#FFFFFF" border="1,#A7ADB6" alignItems="center" justifyContent="center" flexShrink="0">
+              <SvgIcon source="icons/check.svg" width="9" height="9" tint="#FFFFFF" />
+            </Panel>
+            <Label text="块编辑器支持 10 种基础块，斜杠命令可用" fontSize="9" color="#2F3437" />
+          </Panel>
+          <Panel width="570" height="20" direction="row" spacing="7" alignItems="center">
+            <Panel width="12" height="12" cornerRadius="3" background="#FFFFFF" border="1,#A7ADB6" alignItems="center" justifyContent="center" flexShrink="0">
+              <SvgIcon source="icons/check.svg" width="9" height="9" tint="#FFFFFF" />
+            </Panel>
+            <Label text="页面树无限层级，Ctrl K 全局检索标题与正文" fontSize="9" color="#2F3437" />
+          </Panel>
+          <Panel width="570" height="20" direction="row" spacing="7" alignItems="center">
+            <Panel width="12" height="12" cornerRadius="3" background="#4F6BED" alignItems="center" justifyContent="center" flexShrink="0">
+              <SvgIcon source="icons/check.svg" width="9" height="9" tint="#FFFFFF" />
+            </Panel>
+            <Label text="完成产品定位与功能分析（本页）" fontSize="9" color="#A6ABB3" />
+          </Panel>
+
+          <!-- 二、功能范围 -->
+          <Label text="二、功能范围" fontSize="13" color="#2F3437" bold="true" fontWeight="700" />
+          <Panel width="570" direction="column" spacing="3" alignItems="stretch">
+            <Panel height="16" direction="row" spacing="6" alignItems="center">
+              <Panel width="2.5" height="2.5" cornerRadius="1.25" background="#8B9099" flexShrink="0" />
+              <Label text="工作区与页面树：收藏、最近访问、回收站" fontSize="8.5" color="#2F3437" />
+            </Panel>
+            <Panel height="16" direction="row" spacing="6" alignItems="center">
+              <Panel width="2.5" height="2.5" cornerRadius="1.25" background="#8B9099" flexShrink="0" />
+              <Label text="块编辑器：标题 / 待办 / 列表 / 引用 / 代码 / 图片 / 提示块" fontSize="8.5" color="#2F3437" />
+            </Panel>
+            <Panel height="16" direction="row" spacing="6" alignItems="center">
+              <Panel width="2.5" height="2.5" cornerRadius="1.25" background="#8B9099" flexShrink="0" />
+              <Label text="数据库块：同一数据源，表格与看板视图自由切换" fontSize="8.5" color="#2F3437" />
+            </Panel>
+            <Panel height="16" direction="row" spacing="6" alignItems="center">
+              <Panel width="2.5" height="2.5" cornerRadius="1.25" background="#8B9099" flexShrink="0" />
+              <Label text="本地存储：SQLite + FTS5，停止输入 500ms 内落盘" fontSize="8.5" color="#2F3437" />
+            </Panel>
+          </Panel>
+
+          <!-- 引用 -->
+          <Panel width="570" direction="row" background="#FFFFFF" padding="2,8,2,8" spacing="8" alignItems="center">
+            <Panel width="3" height="28" background="#D7DAE0" cornerRadius="1.5" flexShrink="0" />
+            <Label text="不做重型企业协作，不强制云端托管。先服务好一个人离线时的完整工作流。" fontSize="8.5" color="#5F6670" italic="true" />
+          </Panel>
+
+          <!-- 三、任务看板 -->
+          <Label text="三、任务看板（数据库块演示）" fontSize="13" color="#2F3437" bold="true" fontWeight="700" />
+
+          <Panel width="570" height="22" direction="row" spacing="2" alignItems="center">
+            <Panel width="54" height="18" background="#EEF1FF" cornerRadius="5" direction="row" spacing="4" alignItems="center" justifyContent="center">
+              <SvgIcon source="icons/table.svg" width="9" height="9" tint="#4F6BED" />
+              <Label text="表格" fontSize="7.5" color="#4F6BED" fontWeight="600" />
+            </Panel>
+            <Panel width="54" height="18" background="transparent" direction="row" spacing="4" alignItems="center" justifyContent="center">
+              <SvgIcon source="icons/board.svg" width="9" height="9" tint="#8B9099" />
+              <Label text="看板" fontSize="7.5" color="#8B9099" />
+            </Panel>
+            <Spacer flexGrow="1" flexBasis="0" />
+            <SvgIcon source="icons/plus.svg" width="9" height="9" tint="#9AA0A8" />
+            <Label text="新建" fontSize="7.5" color="#9AA0A8" />
+          </Panel>
+
+          <!-- 表格 -->
+          <Panel width="570" direction="column" alignItems="stretch">
+            <Panel height="20" direction="row" background="#FAFAFA" alignItems="center" border="1,#E9E9E6">
+              <Label text="任务" fontSize="7.5" color="#9AA0A8" flexGrow="1" flexBasis="0" minWidth="0" padding="0,6,0,6" />
+              <Label text="状态" width="76" fontSize="7.5" color="#9AA0A8" padding="0,6,0,6" />
+              <Label text="负责人" width="56" fontSize="7.5" color="#9AA0A8" padding="0,6,0,6" />
+              <Label text="日期" width="50" fontSize="7.5" color="#9AA0A8" padding="0,6,0,6" />
+            </Panel>
+            <Panel height="21" direction="row" alignItems="center" border="1,#F1F1EF">
+              <Label text="块编辑器内核选型" fontSize="8" color="#2F3437" flexGrow="1" flexBasis="0" minWidth="0" padding="0,6,0,6" />
+              <Badge text="已完成" variant="success" fontSize="6.5" width="76" />
+              <Label text="你" width="56" fontSize="8" color="#555C66" padding="0,6,0,6" />
+              <Label text="12-01" width="50" fontSize="8" color="#555C66" padding="0,6,0,6" />
+            </Panel>
+            <Panel height="21" direction="row" alignItems="center" border="1,#F1F1EF">
+              <Label text="页面树与拖拽排序" fontSize="8" color="#2F3437" flexGrow="1" flexBasis="0" minWidth="0" padding="0,6,0,6" />
+              <Badge text="进行中" variant="primary" fontSize="6.5" width="76" />
+              <Label text="你" width="56" fontSize="8" color="#555C66" padding="0,6,0,6" />
+              <Label text="12-06" width="50" fontSize="8" color="#555C66" padding="0,6,0,6" />
+            </Panel>
+            <Panel height="21" direction="row" alignItems="center" border="1,#F1F1EF">
+              <Label text="FTS5 全文索引接入" fontSize="8" color="#2F3437" flexGrow="1" flexBasis="0" minWidth="0" padding="0,6,0,6" />
+              <Badge text="待开始" variant="neutral" fontSize="6.5" width="76" />
+              <Label text="你" width="56" fontSize="8" color="#555C66" padding="0,6,0,6" />
+              <Label text="12-09" width="50" fontSize="8" color="#555C66" padding="0,6,0,6" />
+            </Panel>
+            <Panel height="21" direction="row" alignItems="center" border="1,#F1F1EF">
+              <Label text="Markdown 双向导入导出" fontSize="8" color="#2F3437" flexGrow="1" flexBasis="0" minWidth="0" padding="0,6,0,6" />
+              <Badge text="待开始" variant="neutral" fontSize="6.5" width="76" />
+              <Label text="你" width="56" fontSize="8" color="#555C66" padding="0,6,0,6" />
+              <Label text="12-12" width="50" fontSize="8" color="#555C66" padding="0,6,0,6" />
+            </Panel>
+          </Panel>
+
+          <!-- 代码块 -->
+          <Panel width="570" direction="column" background="#F7F8FA" cornerRadius="6" padding="8,10,8,10" spacing="1" alignItems="stretch" border="1,#EBECEC">
+            <Label text="Ctrl / Cmd + K   全局搜索与命令" fontSize="8" color="#475064" fontFamily="Consolas" />
+            <Label text="/               在空块插入新区块" fontSize="8" color="#475064" fontFamily="Consolas" />
+            <Label text="Ctrl / Cmd + \   显隐侧边栏" fontSize="8" color="#475064" fontFamily="Consolas" />
+            <Label text="Esc             关闭浮层" fontSize="8" color="#475064" fontFamily="Consolas" />
+          </Panel>
+
+          <Panel width="570" height="1" background="#E9E9E6" />
+
+          <!-- 图片占位 -->
+          <Panel width="570" height="38" direction="row" background="#FCFCFB" cornerRadius="6" border="1,#DCDFE3" spacing="7" alignItems="center" justifyContent="center">
+            <SvgIcon source="icons/image.svg" width="13" height="13" tint="#A3A8B0" />
+            <Label text="点击添加图片（原型占位）" fontSize="8.5" color="#A3A8B0" />
+          </Panel>
+
+          <!-- 添加区块 -->
+          <Panel width="570" height="22" direction="row" spacing="6" alignItems="center">
+            <SvgIcon source="icons/plus.svg" width="11" height="11" tint="#A8ADB5" />
+            <Label text="添加区块（或输入 / 唤起菜单）" fontSize="8.5" color="#A8ADB5" />
+          </Panel>
+
+        </Panel>
+      </ScrollViewer>
+
+      <!-- 状态栏 -->
+      <Panel width="620" height="24" direction="row" background="#FDFDFC" padding="0,14,0,14" alignItems="center" flexShrink="0">
+        <Label text="简页 NoteSpace v0.1 · 原型演示" fontSize="7" color="#A8ADB5" flexGrow="1" flexBasis="0" minWidth="0" />
+        <Label text="本地存储 · 离线可用 · 无网络请求" fontSize="7" color="#A8ADB5" />
+      </Panel>
+
+    </Panel>
+
+    <!-- 大纲 -->
+    <Panel width="180" direction="column" background="#FCFCFB" padding="14,12,14,12" spacing="2" alignItems="stretch" flexShrink="0" minWidth="0">
+
+      <Panel height="16" direction="row" alignItems="center">
+        <Label text="大纲" fontSize="7" color="#A0A5AD" fontWeight="600" />
+        <Spacer flexGrow="1" flexBasis="0" />
+        <SvgIcon source="icons/close.svg" width="10" height="10" tint="#A0A5AD" />
+      </Panel>
+
+      <Panel height="20" direction="row" padding="0,5,0,5" alignItems="center">
+        <Label text="一、核心目标" fontSize="8.5" color="#676E78" />
+      </Panel>
+      <Panel height="20" direction="row" padding="0,5,0,5" alignItems="center">
+        <Label text="二、功能范围" fontSize="8.5" color="#676E78" />
+      </Panel>
+      <Panel height="20" direction="row" padding="0,5,0,5" alignItems="center">
+        <Label text="三、任务看板" fontSize="8.5" color="#676E78" />
+      </Panel>
+      <Panel height="20" direction="row" padding="0,12,0,12" alignItems="center">
+        <Label text="数据库块（表格 / 看板）" fontSize="7.5" color="#9AA0A8" />
+      </Panel>
+
+      <Panel height="1" background="#E9E9E6" />
+
+      <Panel height="16" direction="row" alignItems="center">
+        <Label text="页面信息" fontSize="7" color="#A0A5AD" fontWeight="600" />
+      </Panel>
+      <Panel direction="column" padding="0,5,0,5" spacing="1" alignItems="stretch">
+        <Label text="创建时间：2026-12-05" fontSize="7.5" color="#8B9099" />
+        <Label text="最后编辑：刚刚" fontSize="7.5" color="#8B9099" />
+        <Label text="区块数：14" fontSize="7.5" color="#8B9099" />
+        <Label text="数据库：1" fontSize="7.5" color="#8B9099" />
+      </Panel>
+
+      <Panel height="1" background="#E9E9E6" />
+
+      <Panel height="16" direction="row" alignItems="center">
+        <Label text="反向链接" fontSize="7" color="#A0A5AD" fontWeight="600" />
+      </Panel>
+      <Panel height="20" direction="row" padding="0,5,0,5" spacing="5" alignItems="center">
+        <SvgIcon source="icons/file.svg" width="9" height="9" tint="#6B7280" />
+        <Label text="每周计划 · 提及" fontSize="7.5" color="#6B7280" />
+      </Panel>
+      <Panel height="20" direction="row" padding="0,5,0,5" spacing="5" alignItems="center">
+        <SvgIcon source="icons/book.svg" width="9" height="9" tint="#6B7280" />
+        <Label text="知识库 · 决策" fontSize="7.5" color="#6B7280" />
+      </Panel>
+
+    </Panel>
+
+  </Panel>
+
+</Panel>
