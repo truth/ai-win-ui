@@ -13,7 +13,7 @@
 #>
 [CmdletBinding()]
 param(
-    [ValidateSet("showcase", "stock", "student")]
+    [ValidateSet("showcase", "stock", "student", "office2016")]
     [string]$App = "stock",
 
     [ValidateSet("zip", "exe", "both")]
@@ -154,6 +154,8 @@ if (-not $SkipBunBuild) {
             "react/demos/stock_terminal/index.tsx"
         } elseif ($App -eq "student") {
             "react/demos/student_dashboard/index.tsx"
+        } elseif ($App -eq "office2016") {
+            "react/demos/office_2016_demo/index.tsx"
         } else {
             "react/demos/react_showcase.tsx"
         }
@@ -161,6 +163,8 @@ if (-not $SkipBunBuild) {
             "resource/react/stock_terminal.bundle.js"
         } elseif ($App -eq "student") {
             "resource/react/student_dashboard.bundle.js"
+        } elseif ($App -eq "office2016") {
+            "resource/react/office_2016_demo.bundle.js"
         } else {
             "resource/react/react_demo.bundle.js"
         }
@@ -175,6 +179,8 @@ $bundleSource = if ($App -eq "stock") {
     Join-Path $RepoRoot "resource\react\stock_terminal.bundle.js"
 } elseif ($App -eq "student") {
     Join-Path $RepoRoot "resource\react\student_dashboard.bundle.js"
+} elseif ($App -eq "office2016") {
+    Join-Path $RepoRoot "resource\react\office_2016_demo.bundle.js"
 } else {
     Join-Path $RepoRoot "resource\react\react_demo.bundle.js"
 }
@@ -186,6 +192,8 @@ $exeFileName = if ($App -eq "stock") {
     "stock_terminal_react.exe"
 } elseif ($App -eq "student") {
     "student_dashboard.exe"
+} elseif ($App -eq "office2016") {
+    "office_2016_demo.exe"
 } else {
     "react_demo.exe"
 }
