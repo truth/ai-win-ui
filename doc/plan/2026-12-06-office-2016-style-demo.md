@@ -29,3 +29,4 @@ Added 24×24 SVG stroke paths in `LookupIconPath()` for authentic Word 2016 UI c
 - **Runtime Smoke (`react_demo.exe --bundle resource/react/office_2016_demo.bundle.js --renderer skia`)**: Exit code `0`, zero `[ReactJS ERROR]`; `1298×887` live capture inspected with zero clipped text or header truncation.
 - **Unit Tests (`.\build\Debug\react_unit_test.exe`)**: 6/6 PASS (`ALL REACT UNIT TESTS PASSED`).
 - **Local CI (`.\scripts\run_ci_local.ps1 -SkipBuild`)**: 7/7 PASS (`Elapsed: 52.5s`).
+
