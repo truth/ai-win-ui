@@ -1039,6 +1039,7 @@
       ribbonDivider: "#D6D6D6",
       controlBg: "#FFFFFF",
       controlBorder: "#C8C8C8",
+      galleryBg: "#FFFFFF",
       buttonHoverBg: "#DCE6F4",
       buttonActiveBg: "#C5D8F1",
       buttonActiveBorder: "#8AB0E2",
@@ -1046,8 +1047,9 @@
       accentSoftBg: "#E8EFF9",
       workspaceBg: "#E6E6E6",
       rulerBg: "#F3F3F3",
+      rulerMarginBg: "#DCDCDC",
       rulerBorder: "#D4D4D4",
-      rulerTick: "#8C8C8C",
+      rulerTick: "#787878",
       pageBg: "#FFFFFF",
       pageBorder: "#C6C6C6",
       pageText: "#262626",
@@ -1088,6 +1090,7 @@
       ribbonDivider: "#E2E2E2",
       controlBg: "#FFFFFF",
       controlBorder: "#CCCCCC",
+      galleryBg: "#FFFFFF",
       buttonHoverBg: "#EAF1FB",
       buttonActiveBg: "#D2E2F7",
       buttonActiveBorder: "#8AB0E2",
@@ -1095,8 +1098,9 @@
       accentSoftBg: "#EDF3FB",
       workspaceBg: "#F3F3F3",
       rulerBg: "#FAFAFA",
+      rulerMarginBg: "#E6E6E6",
       rulerBorder: "#DCDCDC",
-      rulerTick: "#949494",
+      rulerTick: "#8C8C8C",
       pageBg: "#FFFFFF",
       pageBorder: "#CCCCCC",
       pageText: "#262626",
@@ -1137,6 +1141,7 @@
       ribbonDivider: "#525252",
       controlBg: "#555555",
       controlBorder: "#3D3D3D",
+      galleryBg: "#545454",
       buttonHoverBg: "#757575",
       buttonActiveBg: "#4B6A9C",
       buttonActiveBorder: "#8AB0E2",
@@ -1144,6 +1149,7 @@
       accentSoftBg: "#495B75",
       workspaceBg: "#383838",
       rulerBg: "#525252",
+      rulerMarginBg: "#424242",
       rulerBorder: "#3B3B3B",
       rulerTick: "#C4C4C4",
       pageBg: "#FFFFFF",
@@ -1220,11 +1226,13 @@
 
   // react/demos/office_2016_demo/data/documentData.ts
   var RIBBON_TABS = [
-    { id: "home", label: "Home" },
-    { id: "insert", label: "Insert" },
-    { id: "design", label: "Design" },
-    { id: "layout", label: "Layout" },
-    { id: "view", label: "View" }
+    { id: "home", label: "Home", width: 58 },
+    { id: "insert", label: "Insert", width: 56 },
+    { id: "design", label: "Design", width: 60 },
+    { id: "layout", label: "Layout", width: 58 },
+    { id: "references", label: "References", width: 78 },
+    { id: "review", label: "Review", width: 58 },
+    { id: "view", label: "View", width: 52 }
   ];
   var FONT_FAMILIES = ["Calibri", "Segoe UI", "Georgia", "Consolas"];
   var FONT_SIZES = [11, 12, 14, 18, 22];
@@ -1307,7 +1315,7 @@
     },
     {
       id: "p6",
-      text: "Live Quick Styles gallery, Font formatting (Bold, Italic, Underline, Size, Color), and Paragraph alignment.",
+      text: "Live Quick Styles gallery, Font formatting (Bold, Italic, Underline, Color, Highlight), and Paragraph alignment.",
       styleId: "normal",
       fontFamily: "Calibri",
       fontSize: 12,
@@ -1321,7 +1329,41 @@
     },
     {
       id: "p7",
-      text: "Click any paragraph on this page to select it, then use the Home Ribbon controls or switch Office Themes (Colorful, White, Dark Gray) from the top-right title bar or File > Account.",
+      text: "3. Milestone Deliverables",
+      styleId: "heading2",
+      fontFamily: "Calibri",
+      fontSize: 14,
+      bold: false,
+      italic: false,
+      underline: false,
+      color: "#2F5496",
+      align: "left",
+      bulleted: false,
+      lineSpacing: 1.15
+    },
+    {
+      id: "p8",
+      text: "Workstream Summary Table",
+      styleId: "normal",
+      fontFamily: "Calibri",
+      fontSize: 11,
+      bold: false,
+      italic: false,
+      underline: false,
+      color: "#262626",
+      align: "left",
+      bulleted: false,
+      lineSpacing: 1.15,
+      kind: "table",
+      tableRows: [
+        ["Workstream", "Owner", "Status"],
+        ["Ribbon Command Chrome", "UI Architecture", "Completed"],
+        ["Skia Subpixel Text & Layout", "Rendering Team", "Verified"]
+      ]
+    },
+    {
+      id: "p9",
+      text: "Tip: Select any paragraph below to inspect styles, test Undo/Redo, or switch Office Themes (Colorful, White, Dark Gray).",
       styleId: "normal",
       fontFamily: "Calibri",
       fontSize: 12,
@@ -1390,20 +1432,20 @@
       children: [
         /* @__PURE__ */ jsxDEV(Panel, {
           direction: "row",
-          width: 194,
-          minWidth: 194,
+          width: 210,
+          minWidth: 210,
           flexShrink: 0,
           height: 32,
           padding: 0,
-          spacing: 3,
+          spacing: 2,
           alignItems: "center",
           hitTest: "client",
           children: [
             /* @__PURE__ */ jsxDEV(Panel, {
               direction: "row",
-              width: 24,
-              minWidth: 24,
-              height: 24,
+              width: 22,
+              minWidth: 22,
+              height: 22,
               cornerRadius: 2,
               background: theme.accentColor === theme.titleBarBg ? theme.titleBarHover : theme.accentColor,
               alignItems: "center",
@@ -1414,7 +1456,9 @@
                 text: "W",
                 fontSize: 11,
                 bold: true,
-                color: "#FFFFFF"
+                color: "#FFFFFF",
+                verticalAlign: "center",
+                horizontalAlign: "center"
               }, undefined, false, undefined, this)
             }, undefined, false, undefined, this),
             /* @__PURE__ */ jsxDEV(Panel, {
@@ -1429,9 +1473,10 @@
               hitTest: "client",
               onClick: onSave,
               children: /* @__PURE__ */ jsxDEV(Icon, {
-                name: "inbox",
+                name: "save",
                 size: 13,
-                color: theme.titleBarText
+                color: theme.titleBarText,
+                strokeWidth: 1.7
               }, undefined, false, undefined, this)
             }, undefined, false, undefined, this),
             /* @__PURE__ */ jsxDEV(Panel, {
@@ -1446,9 +1491,10 @@
               hitTest: "client",
               onClick: canUndo ? onUndo : undefined,
               children: /* @__PURE__ */ jsxDEV(Icon, {
-                name: "chevron-left",
+                name: "undo",
                 size: 13,
-                color: canUndo ? theme.titleBarText : theme.titleBarMuted
+                color: canUndo ? theme.titleBarText : theme.titleBarMuted,
+                strokeWidth: 1.7
               }, undefined, false, undefined, this)
             }, undefined, false, undefined, this),
             /* @__PURE__ */ jsxDEV(Panel, {
@@ -1463,14 +1509,31 @@
               hitTest: "client",
               onClick: canRedo ? onRedo : undefined,
               children: /* @__PURE__ */ jsxDEV(Icon, {
-                name: "chevron-right",
+                name: "redo",
                 size: 13,
-                color: canRedo ? theme.titleBarText : theme.titleBarMuted
+                color: canRedo ? theme.titleBarText : theme.titleBarMuted,
+                strokeWidth: 1.7
+              }, undefined, false, undefined, this)
+            }, undefined, false, undefined, this),
+            /* @__PURE__ */ jsxDEV(Panel, {
+              direction: "row",
+              width: 16,
+              minWidth: 16,
+              height: 24,
+              padding: 0,
+              alignItems: "center",
+              justifyContent: "center",
+              hitTest: "client",
+              children: /* @__PURE__ */ jsxDEV(Icon, {
+                name: "chevron-down",
+                size: 9,
+                color: theme.titleBarMuted,
+                strokeWidth: 1.8
               }, undefined, false, undefined, this)
             }, undefined, false, undefined, this),
             /* @__PURE__ */ jsxDEV(Divider, {
               vertical: true,
-              height: 16,
+              height: 14,
               thickness: 1,
               color: theme.titleBarMuted,
               margin: { left: 2, top: 0, right: 4, bottom: 0 }
@@ -1478,7 +1541,8 @@
             /* @__PURE__ */ jsxDEV(Label, {
               text: dirty ? "Unsaved" : "Saved",
               fontSize: 10,
-              color: theme.titleBarMuted
+              color: theme.titleBarMuted,
+              verticalAlign: "center"
             }, undefined, false, undefined, this)
           ]
         }, undefined, true, undefined, this),
@@ -1486,7 +1550,7 @@
           direction: "row",
           flexGrow: 1,
           flexBasis: 0,
-          minWidth: 180,
+          minWidth: 160,
           height: 32,
           padding: 0,
           alignItems: "center",
@@ -1496,13 +1560,14 @@
             text: `${documentTitle}${dirty ? "*" : ""} - Word`,
             fontSize: 12,
             color: theme.titleBarText,
-            horizontalAlign: "center"
+            horizontalAlign: "center",
+            verticalAlign: "center"
           }, undefined, false, undefined, this)
         }, undefined, false, undefined, this),
         /* @__PURE__ */ jsxDEV(Panel, {
           direction: "row",
-          width: 326,
-          minWidth: 326,
+          width: 330,
+          minWidth: 330,
           flexShrink: 0,
           height: 32,
           padding: 0,
@@ -1526,21 +1591,23 @@
               onClick: onCycleTheme,
               children: [
                 /* @__PURE__ */ jsxDEV(Icon, {
-                  name: "sliders",
-                  size: 11,
-                  color: theme.titleBarText
+                  name: "palette",
+                  size: 12,
+                  color: theme.titleBarText,
+                  strokeWidth: 1.7
                 }, undefined, false, undefined, this),
                 /* @__PURE__ */ jsxDEV(Label, {
                   text: `Theme: ${theme.label}`,
                   fontSize: 10,
-                  color: theme.titleBarText
+                  color: theme.titleBarText,
+                  verticalAlign: "center"
                 }, undefined, false, undefined, this)
               ]
             }, undefined, true, undefined, this),
             /* @__PURE__ */ jsxDEV(Panel, {
               direction: "row",
-              width: 68,
-              minWidth: 68,
+              width: 70,
+              minWidth: 70,
               height: 22,
               padding: { left: 6, top: 0, right: 6, bottom: 0 },
               spacing: 4,
@@ -1552,12 +1619,14 @@
                 /* @__PURE__ */ jsxDEV(Icon, {
                   name: "user",
                   size: 11,
-                  color: theme.titleBarText
+                  color: theme.titleBarText,
+                  strokeWidth: 1.7
                 }, undefined, false, undefined, this),
                 /* @__PURE__ */ jsxDEV(Label, {
                   text: "Sign in",
                   fontSize: 10,
-                  color: theme.titleBarMuted
+                  color: theme.titleBarMuted,
+                  verticalAlign: "center"
                 }, undefined, false, undefined, this)
               ]
             }, undefined, true, undefined, this),
@@ -1574,7 +1643,8 @@
               children: /* @__PURE__ */ jsxDEV(Icon, {
                 name: ribbonCollapsed ? "chevron-down" : "chevron-up",
                 size: 12,
-                color: theme.titleBarText
+                color: theme.titleBarText,
+                strokeWidth: 1.7
               }, undefined, false, undefined, this)
             }, undefined, false, undefined, this),
             /* @__PURE__ */ jsxDEV(Panel, {
@@ -1643,8 +1713,11 @@
     bold,
     italic,
     underline,
+    strikethrough,
+    swatchColor,
     textColor,
     width,
+    justify = "center",
     onClick
   }) {
     const fg = textColor || theme.ribbonText;
@@ -1653,59 +1726,77 @@
       height: 24,
       width,
       minWidth: width,
-      padding: { left: 4, top: 0, right: 4, bottom: 0 },
-      spacing: 4,
+      padding: { left: justify === "start" ? 6 : 4, top: 0, right: 4, bottom: 0 },
+      spacing: 5,
       cornerRadius: 2,
       background: active ? theme.buttonActiveBg : "transparent",
       borderColor: active ? theme.buttonActiveBorder : "transparent",
       border: { left: 1, top: 1, right: 1, bottom: 1 },
       alignItems: "center",
-      justifyContent: "center",
+      justifyContent: justify,
       onClick,
       children: [
         icon ? /* @__PURE__ */ jsxDEV(Icon, {
           name: icon,
-          size: 11,
-          color: fg
+          size: 12,
+          color: fg,
+          strokeWidth: 1.7
         }, undefined, false, undefined, this) : null,
-        label && underline ? /* @__PURE__ */ jsxDEV(Panel, {
+        label && (underline || strikethrough || swatchColor) ? /* @__PURE__ */ jsxDEV(Panel, {
           direction: "column",
-          width: 12,
+          width: 14,
+          height: 18,
           padding: 0,
           spacing: 0,
           alignItems: "center",
+          justifyContent: "center",
           children: [
             /* @__PURE__ */ jsxDEV(Label, {
               text: label,
               fontSize: 11,
               bold,
               italic,
-              color: fg
+              color: fg,
+              verticalAlign: "center",
+              horizontalAlign: "center"
             }, undefined, false, undefined, this),
-            /* @__PURE__ */ jsxDEV(Panel, {
-              width: 9,
+            underline ? /* @__PURE__ */ jsxDEV(Panel, {
+              width: 10,
               height: 1,
               background: fg,
               padding: 0
-            }, undefined, false, undefined, this)
+            }, undefined, false, undefined, this) : null,
+            strikethrough ? /* @__PURE__ */ jsxDEV(Panel, {
+              width: 12,
+              height: 1,
+              background: fg,
+              padding: 0
+            }, undefined, false, undefined, this) : null,
+            swatchColor ? /* @__PURE__ */ jsxDEV(Panel, {
+              width: 14,
+              height: 3,
+              background: swatchColor,
+              padding: 0
+            }, undefined, false, undefined, this) : null
           ]
         }, undefined, true, undefined, this) : label ? /* @__PURE__ */ jsxDEV(Label, {
           text: label,
           fontSize: 11,
           bold,
           italic,
-          color: fg
+          color: fg,
+          verticalAlign: "center"
         }, undefined, false, undefined, this) : null
       ]
     }, undefined, true, undefined, this);
   }
-  function RibbonLargeBtn({ theme, icon, label, width = 54, active, onClick }) {
+  function RibbonLargeBtn({ theme, icon, label, width = 50, active, onClick }) {
     return /* @__PURE__ */ jsxDEV(Panel, {
       direction: "column",
       width,
       minWidth: width,
       height: 68,
-      padding: { left: 3, top: 6, right: 3, bottom: 4 },
+      padding: { left: 2, top: 6, right: 2, bottom: 4 },
       spacing: 4,
       cornerRadius: 2,
       background: active ? theme.buttonActiveBg : "transparent",
@@ -1718,13 +1809,15 @@
         /* @__PURE__ */ jsxDEV(Icon, {
           name: icon,
           size: 20,
-          color: theme.accentColor
+          color: theme.accentColor,
+          strokeWidth: 1.7
         }, undefined, false, undefined, this),
         /* @__PURE__ */ jsxDEV(Label, {
           text: label,
           fontSize: 10,
           color: theme.ribbonText,
-          horizontalAlign: "center"
+          horizontalAlign: "center",
+          verticalAlign: "center"
         }, undefined, false, undefined, this)
       ]
     }, undefined, true, undefined, this);
@@ -1733,12 +1826,15 @@
     theme,
     title,
     width,
+    showLauncher = false,
+    onLauncherClick,
     children
   }) {
     return /* @__PURE__ */ jsxDEV(Panel, {
       direction: "row",
       width,
       minWidth: width,
+      flexShrink: 0,
       height: 92,
       padding: 0,
       spacing: 0,
@@ -1747,6 +1843,7 @@
         /* @__PURE__ */ jsxDEV(Panel, {
           direction: "column",
           width: width - 1,
+          minWidth: width - 1,
           padding: { left: 6, top: 4, right: 6, bottom: 2 },
           spacing: 2,
           alignItems: "stretch",
@@ -1765,15 +1862,50 @@
               direction: "row",
               height: 15,
               padding: 0,
+              spacing: 0,
               alignItems: "center",
-              justifyContent: "center",
-              children: /* @__PURE__ */ jsxDEV(Label, {
-                text: title,
-                fontSize: 10,
-                color: theme.ribbonGroupLabel,
-                horizontalAlign: "center"
-              }, undefined, false, undefined, this)
-            }, undefined, false, undefined, this)
+              justifyContent: "space-between",
+              children: [
+                /* @__PURE__ */ jsxDEV(Panel, {
+                  width: 12,
+                  height: 14,
+                  padding: 0
+                }, undefined, false, undefined, this),
+                /* @__PURE__ */ jsxDEV(Panel, {
+                  flexGrow: 1,
+                  flexBasis: 0,
+                  height: 14,
+                  padding: 0,
+                  alignItems: "center",
+                  justifyContent: "center",
+                  children: /* @__PURE__ */ jsxDEV(Label, {
+                    text: title,
+                    fontSize: 10,
+                    color: theme.ribbonGroupLabel,
+                    horizontalAlign: "center",
+                    verticalAlign: "center"
+                  }, undefined, false, undefined, this)
+                }, undefined, false, undefined, this),
+                showLauncher ? /* @__PURE__ */ jsxDEV(Panel, {
+                  width: 12,
+                  height: 14,
+                  padding: 0,
+                  alignItems: "center",
+                  justifyContent: "center",
+                  onClick: onLauncherClick,
+                  children: /* @__PURE__ */ jsxDEV(Icon, {
+                    name: "arrow-up-right",
+                    size: 8,
+                    color: theme.ribbonGroupLabel,
+                    strokeWidth: 1.6
+                  }, undefined, false, undefined, this)
+                }, undefined, false, undefined, this) : /* @__PURE__ */ jsxDEV(Panel, {
+                  width: 12,
+                  height: 14,
+                  padding: 0
+                }, undefined, false, undefined, this)
+              ]
+            }, undefined, true, undefined, this)
           ]
         }, undefined, true, undefined, this),
         /* @__PURE__ */ jsxDEV(Divider, {
@@ -1798,26 +1930,26 @@
           direction: "row",
           height: 28,
           background: theme.tabBarBg,
-          padding: { left: 4, top: 0, right: 12, bottom: 0 },
-          spacing: 8,
+          padding: { left: 0, top: 0, right: 8, bottom: 0 },
+          spacing: 6,
           alignItems: "end",
           justifyContent: "space-between",
           children: [
             /* @__PURE__ */ jsxDEV(Panel, {
               direction: "row",
-              width: 408,
-              minWidth: 408,
+              width: 488,
+              minWidth: 488,
               flexShrink: 0,
-              height: 26,
+              height: 28,
               padding: 0,
-              spacing: 2,
+              spacing: 1,
               alignItems: "end",
               children: [
                 /* @__PURE__ */ jsxDEV(Panel, {
                   direction: "row",
                   width: 56,
                   minWidth: 56,
-                  height: 26,
+                  height: 27,
                   padding: 0,
                   background: theme.fileTabBg,
                   alignItems: "center",
@@ -1826,27 +1958,31 @@
                   children: /* @__PURE__ */ jsxDEV(Label, {
                     text: "File",
                     fontSize: 12,
-                    color: theme.fileTabText
+                    color: theme.fileTabText,
+                    verticalAlign: "center",
+                    horizontalAlign: "center"
                   }, undefined, false, undefined, this)
                 }, undefined, false, undefined, this),
                 RIBBON_TABS.map((tab) => {
                   const isActive = !collapsed && tab.id === activeTab;
                   return /* @__PURE__ */ jsxDEV(Panel, {
                     direction: "row",
-                    width: 66,
-                    minWidth: 66,
-                    height: 26,
+                    width: tab.width,
+                    minWidth: tab.width,
+                    height: isActive ? 28 : 26,
                     padding: 0,
-                    background: isActive ? theme.tabActiveBg : "transparent",
+                    background: isActive ? theme.ribbonBg : "transparent",
                     borderColor: isActive ? theme.ribbonBorder : "transparent",
-                    border: { left: 1, top: 1, right: 1, bottom: 0 },
+                    border: { left: isActive ? 1 : 0, top: isActive ? 1 : 0, right: isActive ? 1 : 0, bottom: 0 },
                     alignItems: "center",
                     justifyContent: "center",
                     onClick: () => props.onSelectTab(tab.id),
                     children: /* @__PURE__ */ jsxDEV(Label, {
                       text: tab.label,
-                      fontSize: 12,
-                      color: isActive ? theme.tabActiveText : theme.tabText
+                      fontSize: 11.5,
+                      color: isActive ? theme.tabActiveText : theme.tabText,
+                      verticalAlign: "center",
+                      horizontalAlign: "center"
                     }, undefined, false, undefined, this)
                   }, tab.id, false, undefined, this);
                 })
@@ -1854,26 +1990,67 @@
             }, undefined, true, undefined, this),
             /* @__PURE__ */ jsxDEV(Panel, {
               direction: "row",
-              width: 210,
-              minWidth: 210,
+              width: 272,
+              minWidth: 272,
               flexShrink: 0,
-              height: 24,
+              height: 26,
               padding: 0,
-              spacing: 6,
+              spacing: 8,
               alignItems: "center",
               justifyContent: "end",
               children: [
-                /* @__PURE__ */ jsxDEV(Icon, {
-                  name: "help-circle",
-                  size: 12,
-                  color: theme.tabText
-                }, undefined, false, undefined, this),
-                /* @__PURE__ */ jsxDEV(Label, {
-                  text: "Tell me what you want to do...",
-                  fontSize: 11,
-                  italic: true,
-                  color: theme.titleBarMuted
-                }, undefined, false, undefined, this)
+                /* @__PURE__ */ jsxDEV(Panel, {
+                  direction: "row",
+                  width: 198,
+                  minWidth: 198,
+                  height: 22,
+                  padding: { left: 4, top: 0, right: 4, bottom: 0 },
+                  spacing: 5,
+                  alignItems: "center",
+                  onClick: props.onToggleFindPane,
+                  children: [
+                    /* @__PURE__ */ jsxDEV(Icon, {
+                      name: "lightbulb",
+                      size: 13,
+                      color: theme.tabText,
+                      strokeWidth: 1.7
+                    }, undefined, false, undefined, this),
+                    /* @__PURE__ */ jsxDEV(Label, {
+                      text: "Tell me what you want to do...",
+                      fontSize: 11,
+                      italic: true,
+                      color: theme.titleBarMuted,
+                      verticalAlign: "center"
+                    }, undefined, false, undefined, this)
+                  ]
+                }, undefined, true, undefined, this),
+                /* @__PURE__ */ jsxDEV(Panel, {
+                  direction: "row",
+                  width: 62,
+                  minWidth: 62,
+                  height: 22,
+                  padding: { left: 6, top: 0, right: 6, bottom: 0 },
+                  spacing: 4,
+                  cornerRadius: 2,
+                  background: theme.titleBarHover,
+                  alignItems: "center",
+                  justifyContent: "center",
+                  onClick: () => props.onStatusHint("Share link copied for Document1.docx"),
+                  children: [
+                    /* @__PURE__ */ jsxDEV(Icon, {
+                      name: "share",
+                      size: 11,
+                      color: theme.tabText,
+                      strokeWidth: 1.7
+                    }, undefined, false, undefined, this),
+                    /* @__PURE__ */ jsxDEV(Label, {
+                      text: "Share",
+                      fontSize: 10.5,
+                      color: theme.tabText,
+                      verticalAlign: "center"
+                    }, undefined, false, undefined, this)
+                  ]
+                }, undefined, true, undefined, this)
               ]
             }, undefined, true, undefined, this)
           ]
@@ -1883,8 +2060,8 @@
           height: 94,
           background: theme.ribbonBg,
           borderColor: theme.ribbonBorder,
-          border: { left: 0, top: 1, right: 0, bottom: 1 },
-          padding: { left: 4, top: 0, right: 8, bottom: 0 },
+          border: { left: 0, top: 0, right: 0, bottom: 1 },
+          padding: { left: 4, top: 0, right: 6, bottom: 0 },
           spacing: 0,
           alignItems: "stretch",
           children: [
@@ -1899,43 +2076,48 @@
                 /* @__PURE__ */ jsxDEV(RibbonGroup, {
                   theme,
                   title: "Clipboard",
-                  width: 132,
+                  width: 126,
+                  showLauncher: true,
+                  onLauncherClick: () => props.onStatusHint("Clipboard history ready"),
                   children: [
                     /* @__PURE__ */ jsxDEV(RibbonLargeBtn, {
                       theme,
-                      icon: "file-text",
+                      icon: "clipboard",
                       label: props.hasClipboard ? "Paste*" : "Paste",
-                      width: 48,
+                      width: 44,
                       active: props.hasClipboard,
                       onClick: props.onPasteParagraph
                     }, undefined, false, undefined, this),
                     /* @__PURE__ */ jsxDEV(Panel, {
                       direction: "column",
-                      width: 66,
+                      width: 64,
                       padding: 0,
                       spacing: 1,
                       justifyContent: "center",
                       children: [
                         /* @__PURE__ */ jsxDEV(RibbonSmallBtn, {
                           theme,
-                          icon: "sliders",
+                          icon: "scissors",
                           label: "Cut",
                           width: 64,
+                          justify: "start",
                           onClick: props.onCutParagraph
                         }, undefined, false, undefined, this),
                         /* @__PURE__ */ jsxDEV(RibbonSmallBtn, {
                           theme,
-                          icon: "file",
+                          icon: "copy",
                           label: "Copy",
                           width: 64,
+                          justify: "start",
                           onClick: props.onCopyParagraph
                         }, undefined, false, undefined, this),
                         /* @__PURE__ */ jsxDEV(RibbonSmallBtn, {
                           theme,
-                          icon: "activity",
-                          label: "Reset",
+                          icon: "paintbrush",
+                          label: "Painter",
                           width: 64,
-                          onClick: () => props.onApplyQuickStyle("normal")
+                          justify: "start",
+                          onClick: props.onFormatPainterReset
                         }, undefined, false, undefined, this)
                       ]
                     }, undefined, true, undefined, this)
@@ -1944,27 +2126,29 @@
                 /* @__PURE__ */ jsxDEV(RibbonGroup, {
                   theme,
                   title: "Font",
-                  width: 190,
+                  width: 216,
+                  showLauncher: true,
+                  onLauncherClick: () => props.onStatusHint("Font dialog opened"),
                   children: /* @__PURE__ */ jsxDEV(Panel, {
                     direction: "column",
-                    width: 174,
+                    width: 202,
                     padding: 0,
                     spacing: 4,
                     justifyContent: "center",
                     children: [
                       /* @__PURE__ */ jsxDEV(Panel, {
                         direction: "row",
-                        width: 174,
+                        width: 202,
                         padding: 0,
-                        spacing: 4,
+                        spacing: 3,
                         alignItems: "center",
                         children: [
                           /* @__PURE__ */ jsxDEV(Panel, {
                             direction: "row",
-                            width: 118,
-                            minWidth: 118,
+                            width: 102,
+                            minWidth: 102,
                             height: 24,
-                            padding: { left: 7, top: 0, right: 6, bottom: 0 },
+                            padding: { left: 7, top: 0, right: 5, bottom: 0 },
                             background: theme.controlBg,
                             borderColor: theme.controlBorder,
                             border: { left: 1, top: 1, right: 1, bottom: 1 },
@@ -1975,21 +2159,23 @@
                               /* @__PURE__ */ jsxDEV(Label, {
                                 text: selectedParagraph.fontFamily,
                                 fontSize: 11,
-                                color: theme.ribbonText
+                                color: theme.ribbonText,
+                                verticalAlign: "center"
                               }, undefined, false, undefined, this),
                               /* @__PURE__ */ jsxDEV(Icon, {
                                 name: "chevron-down",
-                                size: 10,
-                                color: theme.ribbonGroupLabel
+                                size: 9,
+                                color: theme.ribbonGroupLabel,
+                                strokeWidth: 1.7
                               }, undefined, false, undefined, this)
                             ]
                           }, undefined, true, undefined, this),
                           /* @__PURE__ */ jsxDEV(Panel, {
                             direction: "row",
-                            width: 48,
-                            minWidth: 48,
+                            width: 40,
+                            minWidth: 40,
                             height: 24,
-                            padding: { left: 7, top: 0, right: 5, bottom: 0 },
+                            padding: { left: 6, top: 0, right: 4, bottom: 0 },
                             background: theme.controlBg,
                             borderColor: theme.controlBorder,
                             border: { left: 1, top: 1, right: 1, bottom: 1 },
@@ -2000,20 +2186,34 @@
                               /* @__PURE__ */ jsxDEV(Label, {
                                 text: `${selectedParagraph.fontSize}`,
                                 fontSize: 11,
-                                color: theme.ribbonText
+                                color: theme.ribbonText,
+                                verticalAlign: "center"
                               }, undefined, false, undefined, this),
                               /* @__PURE__ */ jsxDEV(Icon, {
                                 name: "chevron-down",
-                                size: 10,
-                                color: theme.ribbonGroupLabel
+                                size: 9,
+                                color: theme.ribbonGroupLabel,
+                                strokeWidth: 1.7
                               }, undefined, false, undefined, this)
                             ]
-                          }, undefined, true, undefined, this)
+                          }, undefined, true, undefined, this),
+                          /* @__PURE__ */ jsxDEV(RibbonSmallBtn, {
+                            theme,
+                            label: "A^",
+                            width: 26,
+                            onClick: () => props.onStepFontSize(1)
+                          }, undefined, false, undefined, this),
+                          /* @__PURE__ */ jsxDEV(RibbonSmallBtn, {
+                            theme,
+                            label: "Av",
+                            width: 26,
+                            onClick: () => props.onStepFontSize(-1)
+                          }, undefined, false, undefined, this)
                         ]
                       }, undefined, true, undefined, this),
                       /* @__PURE__ */ jsxDEV(Panel, {
                         direction: "row",
-                        width: 174,
+                        width: 202,
                         padding: 0,
                         spacing: 2,
                         alignItems: "center",
@@ -2042,6 +2242,14 @@
                             active: selectedParagraph.underline,
                             onClick: props.onToggleUnderline
                           }, undefined, false, undefined, this),
+                          /* @__PURE__ */ jsxDEV(RibbonSmallBtn, {
+                            theme,
+                            label: "ab",
+                            strikethrough: true,
+                            width: 26,
+                            active: Boolean(selectedParagraph.strikethrough),
+                            onClick: props.onToggleStrikethrough
+                          }, undefined, false, undefined, this),
                           /* @__PURE__ */ jsxDEV(Divider, {
                             vertical: true,
                             height: 18,
@@ -2053,14 +2261,17 @@
                             theme,
                             label: "A",
                             bold: true,
-                            textColor: selectedParagraph.color,
-                            width: 24,
+                            swatchColor: selectedParagraph.color,
+                            width: 28,
                             onClick: props.onCycleFontColor
                           }, undefined, false, undefined, this),
-                          /* @__PURE__ */ jsxDEV(Label, {
-                            text: FONT_COLORS.find((c) => c.value === selectedParagraph.color)?.label || "Custom",
-                            fontSize: 10,
-                            color: theme.ribbonGroupLabel
+                          /* @__PURE__ */ jsxDEV(RibbonSmallBtn, {
+                            theme,
+                            label: "ab",
+                            swatchColor: "#F7D856",
+                            width: 28,
+                            active: Boolean(selectedParagraph.highlight),
+                            onClick: props.onToggleTextHighlight
                           }, undefined, false, undefined, this)
                         ]
                       }, undefined, true, undefined, this)
@@ -2070,64 +2281,93 @@
                 /* @__PURE__ */ jsxDEV(RibbonGroup, {
                   theme,
                   title: "Paragraph",
-                  width: 164,
+                  width: 168,
+                  showLauncher: true,
+                  onLauncherClick: () => props.onStatusHint("Paragraph indentation settings"),
                   children: /* @__PURE__ */ jsxDEV(Panel, {
                     direction: "column",
-                    width: 150,
+                    width: 154,
                     padding: 0,
                     spacing: 4,
                     justifyContent: "center",
                     children: [
                       /* @__PURE__ */ jsxDEV(Panel, {
                         direction: "row",
-                        width: 150,
-                        padding: 0,
-                        spacing: 4,
-                        alignItems: "center",
-                        children: [
-                          /* @__PURE__ */ jsxDEV(RibbonSmallBtn, {
-                            theme,
-                            icon: "more-horizontal",
-                            label: "Bullets",
-                            width: 82,
-                            active: selectedParagraph.bulleted,
-                            onClick: props.onToggleBullet
-                          }, undefined, false, undefined, this),
-                          /* @__PURE__ */ jsxDEV(RibbonSmallBtn, {
-                            theme,
-                            label: `${selectedParagraph.lineSpacing}x`,
-                            width: 58,
-                            onClick: props.onCycleLineSpacing
-                          }, undefined, false, undefined, this)
-                        ]
-                      }, undefined, true, undefined, this),
-                      /* @__PURE__ */ jsxDEV(Panel, {
-                        direction: "row",
-                        width: 150,
+                        width: 154,
                         padding: 0,
                         spacing: 3,
                         alignItems: "center",
                         children: [
                           /* @__PURE__ */ jsxDEV(RibbonSmallBtn, {
                             theme,
-                            label: "Left",
-                            width: 44,
+                            icon: "list-bullet",
+                            width: 28,
+                            active: selectedParagraph.bulleted,
+                            onClick: props.onToggleBullet
+                          }, undefined, false, undefined, this),
+                          /* @__PURE__ */ jsxDEV(RibbonSmallBtn, {
+                            theme,
+                            icon: "list-ordered",
+                            width: 28,
+                            active: Boolean(selectedParagraph.numbered),
+                            onClick: props.onToggleNumbered
+                          }, undefined, false, undefined, this),
+                          /* @__PURE__ */ jsxDEV(RibbonSmallBtn, {
+                            theme,
+                            icon: "line-spacing",
+                            label: `${selectedParagraph.lineSpacing}`,
+                            width: 56,
+                            onClick: props.onCycleLineSpacing
+                          }, undefined, false, undefined, this),
+                          /* @__PURE__ */ jsxDEV(RibbonSmallBtn, {
+                            theme,
+                            label: "¶",
+                            width: 26,
+                            active: props.showParagraphMarks,
+                            onClick: props.onToggleParagraphMarks
+                          }, undefined, false, undefined, this)
+                        ]
+                      }, undefined, true, undefined, this),
+                      /* @__PURE__ */ jsxDEV(Panel, {
+                        direction: "row",
+                        width: 154,
+                        padding: 0,
+                        spacing: 3,
+                        alignItems: "center",
+                        children: [
+                          /* @__PURE__ */ jsxDEV(RibbonSmallBtn, {
+                            theme,
+                            icon: "align-left",
+                            width: 28,
                             active: selectedParagraph.align === "left",
                             onClick: () => props.onSetAlign("left")
                           }, undefined, false, undefined, this),
                           /* @__PURE__ */ jsxDEV(RibbonSmallBtn, {
                             theme,
-                            label: "Center",
-                            width: 52,
+                            icon: "align-center",
+                            width: 28,
                             active: selectedParagraph.align === "center",
                             onClick: () => props.onSetAlign("center")
                           }, undefined, false, undefined, this),
                           /* @__PURE__ */ jsxDEV(RibbonSmallBtn, {
                             theme,
-                            label: "Right",
-                            width: 44,
+                            icon: "align-right",
+                            width: 28,
                             active: selectedParagraph.align === "right",
                             onClick: () => props.onSetAlign("right")
+                          }, undefined, false, undefined, this),
+                          /* @__PURE__ */ jsxDEV(RibbonSmallBtn, {
+                            theme,
+                            icon: "align-justify",
+                            width: 28,
+                            active: selectedParagraph.align === "justify",
+                            onClick: () => props.onSetAlign("justify")
+                          }, undefined, false, undefined, this),
+                          /* @__PURE__ */ jsxDEV(RibbonSmallBtn, {
+                            theme,
+                            icon: "sliders",
+                            width: 26,
+                            onClick: () => props.onStatusHint("Paragraph borders & shading")
                           }, undefined, false, undefined, this)
                         ]
                       }, undefined, true, undefined, this)
@@ -2137,63 +2377,150 @@
                 /* @__PURE__ */ jsxDEV(RibbonGroup, {
                   theme,
                   title: "Styles",
-                  width: 376,
+                  width: 386,
+                  showLauncher: true,
+                  onLauncherClick: () => props.onStatusHint("Opened Quick Styles gallery"),
                   children: /* @__PURE__ */ jsxDEV(Panel, {
                     direction: "row",
-                    width: 360,
-                    padding: 0,
-                    spacing: 4,
+                    width: 372,
+                    minWidth: 372,
+                    height: 62,
+                    padding: { left: 3, top: 2, right: 0, bottom: 2 },
+                    spacing: 3,
+                    background: theme.galleryBg,
+                    borderColor: theme.controlBorder,
+                    border: { left: 1, top: 1, right: 1, bottom: 1 },
                     alignItems: "center",
-                    children: QUICK_STYLES.map((st) => {
-                      const isSelected = selectedParagraph.styleId === st.id;
-                      return /* @__PURE__ */ jsxDEV(Panel, {
+                    children: [
+                      QUICK_STYLES.map((st) => {
+                        const isSelected = selectedParagraph.styleId === st.id;
+                        return /* @__PURE__ */ jsxDEV(Panel, {
+                          direction: "column",
+                          width: 67,
+                          minWidth: 67,
+                          height: 54,
+                          padding: { left: 2, top: 4, right: 2, bottom: 3 },
+                          spacing: 2,
+                          background: theme.controlBg,
+                          borderColor: isSelected ? theme.accentColor : "transparent",
+                          border: {
+                            left: isSelected ? 2 : 1,
+                            top: isSelected ? 2 : 1,
+                            right: isSelected ? 2 : 1,
+                            bottom: isSelected ? 2 : 1
+                          },
+                          alignItems: "center",
+                          justifyContent: "space-between",
+                          onClick: () => props.onApplyQuickStyle(st.id),
+                          children: [
+                            /* @__PURE__ */ jsxDEV(Label, {
+                              text: st.previewText,
+                              fontSize: st.id === "title" ? 13 : st.id === "heading1" ? 12 : 11,
+                              color: st.color,
+                              horizontalAlign: "center",
+                              verticalAlign: "center"
+                            }, undefined, false, undefined, this),
+                            /* @__PURE__ */ jsxDEV(Label, {
+                              text: st.label,
+                              fontSize: 9,
+                              color: theme.ribbonGroupLabel,
+                              horizontalAlign: "center",
+                              verticalAlign: "center"
+                            }, undefined, false, undefined, this)
+                          ]
+                        }, st.id, true, undefined, this);
+                      }),
+                      /* @__PURE__ */ jsxDEV(Panel, {
                         direction: "column",
-                        width: 68,
-                        minWidth: 68,
-                        height: 54,
-                        padding: { left: 3, top: 4, right: 3, bottom: 3 },
-                        spacing: 2,
-                        background: theme.controlBg,
-                        borderColor: isSelected ? theme.accentColor : theme.controlBorder,
-                        border: {
-                          left: isSelected ? 2 : 1,
-                          top: isSelected ? 2 : 1,
-                          right: isSelected ? 2 : 1,
-                          bottom: isSelected ? 2 : 1
-                        },
+                        width: 16,
+                        minWidth: 16,
+                        height: 56,
+                        padding: 0,
+                        spacing: 0,
+                        borderColor: theme.controlBorder,
+                        border: { left: 1, top: 0, right: 0, bottom: 0 },
                         alignItems: "center",
                         justifyContent: "space-between",
-                        onClick: () => props.onApplyQuickStyle(st.id),
                         children: [
-                          /* @__PURE__ */ jsxDEV(Label, {
-                            text: st.previewText,
-                            fontSize: st.id === "title" ? 13 : st.id === "heading1" ? 12 : 11,
-                            color: st.color,
-                            horizontalAlign: "center"
+                          /* @__PURE__ */ jsxDEV(Panel, {
+                            width: 15,
+                            height: 18,
+                            padding: 0,
+                            alignItems: "center",
+                            justifyContent: "center",
+                            children: /* @__PURE__ */ jsxDEV(Icon, {
+                              name: "chevron-up",
+                              size: 8,
+                              color: theme.ribbonGroupLabel
+                            }, undefined, false, undefined, this)
                           }, undefined, false, undefined, this),
-                          /* @__PURE__ */ jsxDEV(Label, {
-                            text: st.label,
-                            fontSize: 9,
-                            color: theme.ribbonGroupLabel,
-                            horizontalAlign: "center"
+                          /* @__PURE__ */ jsxDEV(Panel, {
+                            width: 15,
+                            height: 18,
+                            padding: 0,
+                            alignItems: "center",
+                            justifyContent: "center",
+                            children: /* @__PURE__ */ jsxDEV(Icon, {
+                              name: "chevron-down",
+                              size: 8,
+                              color: theme.ribbonGroupLabel
+                            }, undefined, false, undefined, this)
+                          }, undefined, false, undefined, this),
+                          /* @__PURE__ */ jsxDEV(Panel, {
+                            width: 15,
+                            height: 18,
+                            padding: 0,
+                            alignItems: "center",
+                            justifyContent: "center",
+                            children: /* @__PURE__ */ jsxDEV(Icon, {
+                              name: "more-horizontal",
+                              size: 8,
+                              color: theme.ribbonGroupLabel
+                            }, undefined, false, undefined, this)
                           }, undefined, false, undefined, this)
                         ]
-                      }, st.id, true, undefined, this);
-                    })
-                  }, undefined, false, undefined, this)
+                      }, undefined, true, undefined, this)
+                    ]
+                  }, undefined, true, undefined, this)
                 }, undefined, false, undefined, this),
                 /* @__PURE__ */ jsxDEV(RibbonGroup, {
                   theme,
                   title: "Editing",
-                  width: 72,
-                  children: /* @__PURE__ */ jsxDEV(RibbonLargeBtn, {
-                    theme,
-                    icon: "search",
-                    label: props.highlightKeyword ? "Clear" : "Find",
-                    width: 54,
-                    active: Boolean(props.highlightKeyword),
-                    onClick: props.onToggleFindHighlight
-                  }, undefined, false, undefined, this)
+                  width: 86,
+                  children: /* @__PURE__ */ jsxDEV(Panel, {
+                    direction: "column",
+                    width: 72,
+                    padding: 0,
+                    spacing: 1,
+                    justifyContent: "center",
+                    children: [
+                      /* @__PURE__ */ jsxDEV(RibbonSmallBtn, {
+                        theme,
+                        icon: "search",
+                        label: "Find",
+                        width: 72,
+                        justify: "start",
+                        active: props.showNavPane || Boolean(props.highlightKeyword),
+                        onClick: props.onToggleFindPane
+                      }, undefined, false, undefined, this),
+                      /* @__PURE__ */ jsxDEV(RibbonSmallBtn, {
+                        theme,
+                        icon: "replace",
+                        label: "Replace",
+                        width: 72,
+                        justify: "start",
+                        onClick: props.onReplaceAction
+                      }, undefined, false, undefined, this),
+                      /* @__PURE__ */ jsxDEV(RibbonSmallBtn, {
+                        theme,
+                        icon: "check",
+                        label: "Select",
+                        width: 72,
+                        justify: "start",
+                        onClick: props.onSelectFirstAction
+                      }, undefined, false, undefined, this)
+                    ]
+                  }, undefined, true, undefined, this)
                 }, undefined, false, undefined, this)
               ]
             }, undefined, true, undefined, this) : null,
@@ -2207,19 +2534,21 @@
               children: [
                 /* @__PURE__ */ jsxDEV(RibbonGroup, {
                   theme,
-                  title: "Pages & Tables",
+                  title: "Tables & Blocks",
                   width: 132,
                   children: [
                     /* @__PURE__ */ jsxDEV(RibbonLargeBtn, {
                       theme,
-                      icon: "grid",
+                      icon: "table",
                       label: "Table",
+                      width: 54,
                       onClick: props.onInsertTableBlock
                     }, undefined, false, undefined, this),
                     /* @__PURE__ */ jsxDEV(RibbonLargeBtn, {
                       theme,
                       icon: "message-square",
                       label: "Callout",
+                      width: 54,
                       onClick: props.onInsertCallout
                     }, undefined, false, undefined, this)
                   ]
@@ -2231,7 +2560,7 @@
                   children: [
                     /* @__PURE__ */ jsxDEV(RibbonLargeBtn, {
                       theme,
-                      icon: "file",
+                      icon: "image",
                       label: "Pictures",
                       width: 58
                     }, undefined, false, undefined, this),
@@ -2251,7 +2580,7 @@
                 }, undefined, true, undefined, this),
                 /* @__PURE__ */ jsxDEV(RibbonGroup, {
                   theme,
-                  title: "Text",
+                  title: "Header & Footer",
                   width: 140,
                   children: [
                     /* @__PURE__ */ jsxDEV(RibbonLargeBtn, {
@@ -2285,7 +2614,7 @@
                   children: [
                     /* @__PURE__ */ jsxDEV(RibbonLargeBtn, {
                       theme,
-                      icon: "sliders",
+                      icon: "palette",
                       label: "Themes",
                       width: 58,
                       onClick: props.onCycleTheme
@@ -2372,12 +2701,115 @@
                   width: 92,
                   children: /* @__PURE__ */ jsxDEV(RibbonLargeBtn, {
                     theme,
-                    icon: "more-horizontal",
+                    icon: "line-spacing",
                     label: "Spacing",
                     width: 64,
                     onClick: props.onCycleLineSpacing
                   }, undefined, false, undefined, this)
                 }, undefined, false, undefined, this)
+              ]
+            }, undefined, true, undefined, this) : null,
+            activeTab === "references" ? /* @__PURE__ */ jsxDEV(Panel, {
+              direction: "row",
+              flexGrow: 1,
+              flexBasis: 0,
+              padding: 0,
+              spacing: 0,
+              alignItems: "stretch",
+              children: [
+                /* @__PURE__ */ jsxDEV(RibbonGroup, {
+                  theme,
+                  title: "Table of Contents",
+                  width: 154,
+                  children: [
+                    /* @__PURE__ */ jsxDEV(RibbonLargeBtn, {
+                      theme,
+                      icon: "sidebar",
+                      label: "Contents",
+                      width: 62,
+                      active: props.showNavPane,
+                      onClick: props.onToggleNavPane
+                    }, undefined, false, undefined, this),
+                    /* @__PURE__ */ jsxDEV(RibbonLargeBtn, {
+                      theme,
+                      icon: "plus",
+                      label: "Add Text",
+                      width: 62
+                    }, undefined, false, undefined, this)
+                  ]
+                }, undefined, true, undefined, this),
+                /* @__PURE__ */ jsxDEV(RibbonGroup, {
+                  theme,
+                  title: "Footnotes & Citations",
+                  width: 154,
+                  children: [
+                    /* @__PURE__ */ jsxDEV(RibbonLargeBtn, {
+                      theme,
+                      icon: "file-text",
+                      label: "Footnote",
+                      width: 62
+                    }, undefined, false, undefined, this),
+                    /* @__PURE__ */ jsxDEV(RibbonLargeBtn, {
+                      theme,
+                      icon: "book-open",
+                      label: "Citation",
+                      width: 62
+                    }, undefined, false, undefined, this)
+                  ]
+                }, undefined, true, undefined, this)
+              ]
+            }, undefined, true, undefined, this) : null,
+            activeTab === "review" ? /* @__PURE__ */ jsxDEV(Panel, {
+              direction: "row",
+              flexGrow: 1,
+              flexBasis: 0,
+              padding: 0,
+              spacing: 0,
+              alignItems: "stretch",
+              children: [
+                /* @__PURE__ */ jsxDEV(RibbonGroup, {
+                  theme,
+                  title: "Proofing",
+                  width: 154,
+                  children: [
+                    /* @__PURE__ */ jsxDEV(RibbonLargeBtn, {
+                      theme,
+                      icon: "check-circle",
+                      label: "Spelling",
+                      width: 62,
+                      onClick: () => props.onStatusHint("Spelling & grammar check complete: No issues found")
+                    }, undefined, false, undefined, this),
+                    /* @__PURE__ */ jsxDEV(RibbonLargeBtn, {
+                      theme,
+                      icon: "file-text",
+                      label: "Word Count",
+                      width: 66,
+                      onClick: () => props.onStatusHint("Word count inspected in Status Bar")
+                    }, undefined, false, undefined, this)
+                  ]
+                }, undefined, true, undefined, this),
+                /* @__PURE__ */ jsxDEV(RibbonGroup, {
+                  theme,
+                  title: "Tracking",
+                  width: 140,
+                  children: [
+                    /* @__PURE__ */ jsxDEV(RibbonLargeBtn, {
+                      theme,
+                      icon: "message-square",
+                      label: "Comment",
+                      width: 60,
+                      onClick: props.onInsertCallout
+                    }, undefined, false, undefined, this),
+                    /* @__PURE__ */ jsxDEV(RibbonLargeBtn, {
+                      theme,
+                      icon: "sidebar",
+                      label: "Nav Pane",
+                      width: 60,
+                      active: props.showNavPane,
+                      onClick: props.onToggleNavPane
+                    }, undefined, false, undefined, this)
+                  ]
+                }, undefined, true, undefined, this)
               ]
             }, undefined, true, undefined, this) : null,
             activeTab === "view" ? /* @__PURE__ */ jsxDEV(Panel, {
@@ -2391,25 +2823,35 @@
                 /* @__PURE__ */ jsxDEV(RibbonGroup, {
                   theme,
                   title: "Show",
-                  width: 88,
-                  children: /* @__PURE__ */ jsxDEV(RibbonLargeBtn, {
-                    theme,
-                    icon: "grid",
-                    label: "Ruler",
-                    width: 60,
-                    active: props.showRuler,
-                    onClick: props.onToggleRuler
-                  }, undefined, false, undefined, this)
-                }, undefined, false, undefined, this),
+                  width: 156,
+                  children: [
+                    /* @__PURE__ */ jsxDEV(RibbonLargeBtn, {
+                      theme,
+                      icon: "grid",
+                      label: "Ruler",
+                      width: 62,
+                      active: props.showRuler,
+                      onClick: props.onToggleRuler
+                    }, undefined, false, undefined, this),
+                    /* @__PURE__ */ jsxDEV(RibbonLargeBtn, {
+                      theme,
+                      icon: "sidebar",
+                      label: "Nav Pane",
+                      width: 68,
+                      active: props.showNavPane,
+                      onClick: props.onToggleNavPane
+                    }, undefined, false, undefined, this)
+                  ]
+                }, undefined, true, undefined, this),
                 /* @__PURE__ */ jsxDEV(RibbonGroup, {
                   theme,
                   title: "Zoom",
-                  width: 88,
+                  width: 92,
                   children: /* @__PURE__ */ jsxDEV(RibbonLargeBtn, {
                     theme,
                     icon: "search",
                     label: "100%",
-                    width: 60,
+                    width: 64,
                     onClick: props.onZoomReset
                   }, undefined, false, undefined, this)
                 }, undefined, false, undefined, this)
@@ -2757,20 +3199,27 @@
     paragraphs,
     selectedId,
     showRuler,
+    showNavPane,
+    showParagraphMarks,
     marginPreset,
     viewMode,
     zoomPercent,
     highlightKeyword,
     onSelectParagraph,
-    onUpdateParagraphText
+    onUpdateParagraphText,
+    onChangeHighlightKeyword,
+    onCloseNavPane
   }) {
     const scale = zoomPercent / 100;
-    const pageWidth = viewMode === "web" ? Math.round(780 * scale) : Math.round(660 * scale);
+    const pageWidth = viewMode === "web" ? Math.round(760 * scale) : Math.round(650 * scale);
     const pagePadH = marginPreset === "narrow" ? Math.round(28 * scale) : marginPreset === "wide" ? Math.round(68 * scale) : Math.round(48 * scale);
-    const pagePadV = marginPreset === "narrow" ? Math.round(24 * scale) : Math.round(40 * scale);
+    const pagePadV = marginPreset === "narrow" ? Math.round(24 * scale) : Math.round(38 * scale);
+    const printableWidth = Math.max(120, pageWidth - pagePadH * 2);
     const selectedPara = paragraphs.find((p) => p.id === selectedId) || paragraphs[0];
+    const headingItems = paragraphs.filter((p) => p.styleId === "title" || p.styleId === "heading1" || p.styleId === "heading2");
+    let numberCounter = 0;
     return /* @__PURE__ */ jsxDEV(Panel, {
-      direction: "column",
+      direction: "row",
       flexGrow: 1,
       flexBasis: 0,
       background: theme.workspaceBg,
@@ -2778,170 +3227,389 @@
       spacing: 0,
       alignItems: "stretch",
       children: [
-        showRuler && viewMode !== "read" ? /* @__PURE__ */ jsxDEV(Panel, {
-          direction: "row",
-          height: 22,
-          background: theme.rulerBg,
-          borderColor: theme.rulerBorder,
-          border: { left: 0, top: 0, right: 0, bottom: 1 },
-          padding: 0,
-          alignItems: "center",
-          justifyContent: "center",
-          children: /* @__PURE__ */ jsxDEV(Panel, {
-            direction: "row",
-            width: pageWidth,
-            height: 16,
-            background: "#FFFFFF",
-            borderColor: theme.rulerBorder,
-            border: { left: 1, top: 0, right: 1, bottom: 0 },
-            padding: { left: pagePadH, top: 0, right: pagePadH, bottom: 0 },
-            alignItems: "center",
-            justifyContent: "space-between",
-            children: ["0", "1", "2", "3", "4", "5", "6"].map((mark) => /* @__PURE__ */ jsxDEV(Panel, {
+        showNavPane ? /* @__PURE__ */ jsxDEV(Panel, {
+          direction: "column",
+          width: 216,
+          minWidth: 216,
+          flexShrink: 0,
+          background: theme.ribbonBg,
+          borderColor: theme.ribbonBorder,
+          border: { left: 0, top: 0, right: 1, bottom: 0 },
+          padding: { left: 10, top: 10, right: 10, bottom: 10 },
+          spacing: 10,
+          alignItems: "stretch",
+          children: [
+            /* @__PURE__ */ jsxDEV(Panel, {
               direction: "row",
-              width: 18,
+              height: 22,
               padding: 0,
+              alignItems: "center",
+              justifyContent: "space-between",
+              children: [
+                /* @__PURE__ */ jsxDEV(Label, {
+                  text: "Navigation",
+                  fontSize: 13,
+                  color: theme.accentColor,
+                  bold: true,
+                  verticalAlign: "center"
+                }, undefined, false, undefined, this),
+                /* @__PURE__ */ jsxDEV(Panel, {
+                  width: 20,
+                  height: 20,
+                  padding: 0,
+                  alignItems: "center",
+                  justifyContent: "center",
+                  onClick: onCloseNavPane,
+                  children: /* @__PURE__ */ jsxDEV(Icon, {
+                    name: "x",
+                    size: 11,
+                    color: theme.ribbonGroupLabel
+                  }, undefined, false, undefined, this)
+                }, undefined, false, undefined, this)
+              ]
+            }, undefined, true, undefined, this),
+            /* @__PURE__ */ jsxDEV(Panel, {
+              direction: "row",
+              height: 26,
+              background: theme.controlBg,
+              borderColor: theme.controlBorder,
+              border: { left: 1, top: 1, right: 1, bottom: 1 },
+              padding: { left: 6, top: 0, right: 6, bottom: 0 },
               spacing: 4,
               alignItems: "center",
               children: [
-                /* @__PURE__ */ jsxDEV(Panel, {
-                  width: 1,
-                  height: 6,
-                  background: theme.rulerTick,
-                  padding: 0
+                /* @__PURE__ */ jsxDEV(Icon, {
+                  name: "search",
+                  size: 11,
+                  color: theme.ribbonGroupLabel
                 }, undefined, false, undefined, this),
-                /* @__PURE__ */ jsxDEV(Label, {
-                  text: mark,
-                  fontSize: 9,
-                  color: theme.rulerTick
+                /* @__PURE__ */ jsxDEV(TextInput, {
+                  flexGrow: 1,
+                  flexBasis: 0,
+                  height: 22,
+                  placeholder: "Search document",
+                  placeholderColor: theme.ribbonGroupLabel,
+                  background: theme.controlBg,
+                  borderColor: theme.controlBg,
+                  focusBorderColor: theme.controlBg,
+                  color: theme.ribbonText,
+                  fontSize: 11,
+                  text: highlightKeyword,
+                  onTextChanged: onChangeHighlightKeyword
                 }, undefined, false, undefined, this)
               ]
-            }, mark, true, undefined, this))
-          }, undefined, false, undefined, this)
-        }, undefined, false, undefined, this) : null,
-        /* @__PURE__ */ jsxDEV(ScrollViewer, {
+            }, undefined, true, undefined, this),
+            /* @__PURE__ */ jsxDEV(Label, {
+              text: "Headings",
+              fontSize: 11,
+              bold: true,
+              color: theme.accentColor
+            }, undefined, false, undefined, this),
+            /* @__PURE__ */ jsxDEV(Panel, {
+              direction: "column",
+              flexGrow: 1,
+              flexBasis: 0,
+              padding: 0,
+              spacing: 3,
+              alignItems: "stretch",
+              children: headingItems.map((h) => {
+                const isSelected = h.id === selectedId;
+                const indent = h.styleId === "heading2" ? 14 : h.styleId === "heading1" ? 6 : 0;
+                return /* @__PURE__ */ jsxDEV(Panel, {
+                  direction: "row",
+                  height: 24,
+                  padding: { left: 6 + indent, top: 0, right: 6, bottom: 0 },
+                  background: isSelected ? theme.buttonActiveBg : "transparent",
+                  cornerRadius: 2,
+                  alignItems: "center",
+                  onClick: () => onSelectParagraph(h.id),
+                  children: /* @__PURE__ */ jsxDEV(Label, {
+                    text: h.text,
+                    fontSize: 10.5,
+                    bold: h.styleId === "title",
+                    color: theme.ribbonText,
+                    ellipsis: true,
+                    verticalAlign: "center"
+                  }, undefined, false, undefined, this)
+                }, h.id, false, undefined, this);
+              })
+            }, undefined, false, undefined, this)
+          ]
+        }, undefined, true, undefined, this) : null,
+        /* @__PURE__ */ jsxDEV(Panel, {
+          direction: "column",
           flexGrow: 1,
           flexBasis: 0,
-          scrollY: true,
-          showScrollbars: true,
           background: theme.workspaceBg,
-          children: /* @__PURE__ */ jsxDEV(Panel, {
-            direction: "column",
-            padding: { left: 24, top: 18, right: 24, bottom: 24 },
-            spacing: 14,
-            alignItems: "center",
-            children: [
-              /* @__PURE__ */ jsxDEV(Panel, {
-                direction: "column",
-                width: pageWidth,
-                minHeight: 480,
-                background: theme.pageBg,
-                borderColor: theme.pageBorder,
-                border: { left: 1, top: 1, right: 1, bottom: 1 },
-                padding: {
-                  left: pagePadH,
-                  top: pagePadV,
-                  right: pagePadH,
-                  bottom: pagePadV
-                },
-                spacing: 8,
-                alignItems: "stretch",
-                children: paragraphs.map((para) => {
-                  const isSelected = para.id === selectedId;
-                  const scaledFont = Math.max(10, Math.round(para.fontSize * scale));
-                  const matchesFind = Boolean(highlightKeyword) && para.text.toLowerCase().includes(highlightKeyword.toLowerCase());
-                  const bg = matchesFind ? "#FFF3BF" : para.kind === "callout" ? "#F5F8FD" : para.kind === "table" ? "#F8FAFC" : isSelected ? "#F7FAFF" : "transparent";
-                  const borderL = para.kind === "callout" ? 3 : isSelected ? 2 : 0;
-                  const borderColor = para.kind === "callout" ? theme.accentColor : isSelected ? "#93B4E8" : "transparent";
-                  const lineExtraPad = para.lineSpacing >= 1.4 ? 6 : para.lineSpacing >= 1.15 ? 3 : 0;
-                  const hAlign = para.align === "center" ? "center" : para.align === "right" ? "end" : "start";
-                  const itemPadL = para.kind === "callout" ? 12 : isSelected ? 8 : 4;
-                  const itemPadR = 6;
-                  const innerRowWidth = pageWidth - pagePadH * 2 - itemPadL - itemPadR - borderL - 2;
-                  const textColWidth = para.bulleted ? innerRowWidth - 22 : innerRowWidth;
-                  return /* @__PURE__ */ jsxDEV(Panel, {
-                    direction: "row",
-                    padding: {
-                      left: itemPadL,
-                      top: 4 + lineExtraPad,
-                      right: itemPadR,
-                      bottom: 4 + lineExtraPad
-                    },
-                    spacing: 8,
-                    background: bg,
-                    borderColor,
-                    border: { left: borderL, top: 0, right: 0, bottom: 0 },
-                    alignItems: "start",
-                    onClick: () => onSelectParagraph(para.id),
-                    children: [
-                      para.bulleted ? /* @__PURE__ */ jsxDEV(Label, {
-                        text: "•",
-                        width: 14,
-                        fontSize: scaledFont,
-                        bold: true,
-                        color: theme.accentColor
-                      }, undefined, false, undefined, this) : null,
-                      /* @__PURE__ */ jsxDEV(Panel, {
-                        direction: "column",
-                        width: textColWidth,
-                        minWidth: textColWidth,
-                        padding: 0,
-                        spacing: 2,
-                        children: [
-                          /* @__PURE__ */ jsxDEV(Label, {
-                            text: para.text,
-                            fontSize: scaledFont,
-                            bold: para.bold,
-                            italic: para.italic,
-                            color: para.color,
-                            horizontalAlign: hAlign
-                          }, undefined, false, undefined, this),
-                          para.underline ? /* @__PURE__ */ jsxDEV(Panel, {
-                            height: 1,
-                            background: para.color,
-                            padding: 0
-                          }, undefined, false, undefined, this) : null
-                        ]
-                      }, undefined, true, undefined, this)
-                    ]
-                  }, para.id, true, undefined, this);
-                })
-              }, undefined, false, undefined, this),
-              selectedPara ? /* @__PURE__ */ jsxDEV(Panel, {
+          padding: 0,
+          spacing: 0,
+          alignItems: "stretch",
+          children: [
+            showRuler && viewMode !== "read" ? /* @__PURE__ */ jsxDEV(Panel, {
+              direction: "row",
+              height: 22,
+              background: theme.rulerBg,
+              borderColor: theme.rulerBorder,
+              border: { left: 0, top: 0, right: 0, bottom: 1 },
+              padding: 0,
+              alignItems: "center",
+              justifyContent: "center",
+              children: /* @__PURE__ */ jsxDEV(Panel, {
                 direction: "row",
                 width: pageWidth,
-                height: 34,
-                background: theme.pageBg,
-                borderColor: theme.pageBorder,
-                border: { left: 1, top: 1, right: 1, bottom: 1 },
-                padding: { left: 12, top: 0, right: 10, bottom: 0 },
-                spacing: 8,
+                minWidth: pageWidth,
+                height: 16,
+                borderColor: theme.rulerBorder,
+                border: { left: 1, top: 0, right: 1, bottom: 0 },
+                padding: 0,
+                spacing: 0,
                 alignItems: "center",
                 children: [
-                  /* @__PURE__ */ jsxDEV(Label, {
-                    text: "Edit selected:",
-                    fontSize: 10,
-                    bold: true,
-                    color: theme.accentColor
+                  /* @__PURE__ */ jsxDEV(Panel, {
+                    width: pagePadH,
+                    minWidth: pagePadH,
+                    height: 16,
+                    background: theme.rulerMarginBg,
+                    padding: 0
                   }, undefined, false, undefined, this),
-                  /* @__PURE__ */ jsxDEV(TextInput, {
-                    flexGrow: 1,
-                    flexBasis: 0,
-                    height: 24,
-                    text: selectedPara.text,
-                    fontSize: 11,
-                    background: "#FAFAFA",
-                    borderColor: "#DCDCDC",
-                    focusBorderColor: theme.accentColor,
-                    color: "#262626",
-                    cornerRadius: 2,
-                    onTextChanged: (val) => onUpdateParagraphText(selectedPara.id, val)
+                  /* @__PURE__ */ jsxDEV(Panel, {
+                    direction: "row",
+                    width: printableWidth,
+                    minWidth: printableWidth,
+                    height: 16,
+                    background: "#FFFFFF",
+                    padding: { left: 4, top: 0, right: 4, bottom: 0 },
+                    alignItems: "center",
+                    justifyContent: "space-between",
+                    children: ["0", "1", "2", "3", "4", "5", "6"].map((mark) => /* @__PURE__ */ jsxDEV(Panel, {
+                      direction: "row",
+                      width: 18,
+                      padding: 0,
+                      spacing: 3,
+                      alignItems: "center",
+                      children: [
+                        /* @__PURE__ */ jsxDEV(Panel, {
+                          width: 1,
+                          height: 6,
+                          background: theme.rulerTick,
+                          padding: 0
+                        }, undefined, false, undefined, this),
+                        /* @__PURE__ */ jsxDEV(Label, {
+                          text: mark,
+                          fontSize: 9,
+                          color: theme.rulerTick,
+                          verticalAlign: "center"
+                        }, undefined, false, undefined, this)
+                      ]
+                    }, mark, true, undefined, this))
+                  }, undefined, false, undefined, this),
+                  /* @__PURE__ */ jsxDEV(Panel, {
+                    width: pagePadH,
+                    minWidth: pagePadH,
+                    height: 16,
+                    background: theme.rulerMarginBg,
+                    padding: 0
                   }, undefined, false, undefined, this)
                 ]
-              }, undefined, true, undefined, this) : null
-            ]
-          }, undefined, true, undefined, this)
-        }, undefined, false, undefined, this)
+              }, undefined, true, undefined, this)
+            }, undefined, false, undefined, this) : null,
+            /* @__PURE__ */ jsxDEV(ScrollViewer, {
+              flexGrow: 1,
+              flexBasis: 0,
+              scrollY: true,
+              showScrollbars: true,
+              background: theme.workspaceBg,
+              children: /* @__PURE__ */ jsxDEV(Panel, {
+                direction: "column",
+                padding: { left: 20, top: 18, right: 20, bottom: 24 },
+                spacing: 12,
+                alignItems: "center",
+                children: /* @__PURE__ */ jsxDEV(Panel, {
+                  direction: "column",
+                  width: pageWidth,
+                  minHeight: 490,
+                  background: theme.pageBg,
+                  borderColor: theme.pageBorder,
+                  border: { left: 1, top: 1, right: 1, bottom: 1 },
+                  shadowBlur: 10,
+                  shadowOffsetX: 0,
+                  shadowOffsetY: 2,
+                  shadowColor: "#00000018",
+                  padding: {
+                    left: pagePadH,
+                    top: pagePadV,
+                    right: pagePadH,
+                    bottom: pagePadV
+                  },
+                  spacing: 8,
+                  alignItems: "stretch",
+                  children: paragraphs.map((para) => {
+                    if (para.numbered) {
+                      numberCounter += 1;
+                    } else {
+                      numberCounter = 0;
+                    }
+                    const isSelected = para.id === selectedId;
+                    const scaledFont = Math.max(10, Math.round(para.fontSize * scale));
+                    const matchesFind = Boolean(highlightKeyword) && para.text.toLowerCase().includes(highlightKeyword.toLowerCase());
+                    if (para.kind === "table" && para.tableRows && para.tableRows.length > 0) {
+                      const cols = para.tableRows[0].length;
+                      const tableW = pageWidth - pagePadH * 2 - 2;
+                      const colW = Math.floor(tableW / cols);
+                      return /* @__PURE__ */ jsxDEV(Panel, {
+                        direction: "column",
+                        width: tableW,
+                        padding: 0,
+                        spacing: 0,
+                        borderColor: isSelected ? theme.accentColor : "#C5D2E3",
+                        border: {
+                          left: isSelected ? 2 : 1,
+                          top: 1,
+                          right: 1,
+                          bottom: 1
+                        },
+                        onClick: () => onSelectParagraph(para.id),
+                        children: para.tableRows.map((row, rIdx) => {
+                          const isHdr = rIdx === 0;
+                          const rowBg = isHdr ? "#2B579A" : rIdx % 2 === 1 ? "#EDF2FA" : "#FFFFFF";
+                          return /* @__PURE__ */ jsxDEV(Panel, {
+                            direction: "row",
+                            width: tableW - 2,
+                            height: 26,
+                            background: rowBg,
+                            borderColor: "#D4DCE8",
+                            border: { left: 0, top: isHdr ? 0 : 1, right: 0, bottom: 0 },
+                            padding: 0,
+                            spacing: 0,
+                            alignItems: "center",
+                            children: row.map((cell, cIdx) => /* @__PURE__ */ jsxDEV(Panel, {
+                              direction: "row",
+                              width: colW,
+                              minWidth: colW,
+                              height: 25,
+                              padding: { left: 10, top: 0, right: 8, bottom: 0 },
+                              borderColor: "#D4DCE8",
+                              border: { left: cIdx > 0 ? 1 : 0, top: 0, right: 0, bottom: 0 },
+                              alignItems: "center",
+                              children: /* @__PURE__ */ jsxDEV(Label, {
+                                text: cell,
+                                width: colW - 18,
+                                fontSize: 10.5,
+                                bold: isHdr,
+                                color: isHdr ? "#FFFFFF" : "#262626",
+                                verticalAlign: "center"
+                              }, undefined, false, undefined, this)
+                            }, `c_${cIdx}`, false, undefined, this))
+                          }, `r_${rIdx}`, false, undefined, this);
+                        })
+                      }, para.id, false, undefined, this);
+                    }
+                    const bg = matchesFind || para.highlight ? "#FFF3BF" : para.kind === "callout" ? "#F5F8FD" : isSelected ? "#F7FAFF" : "transparent";
+                    const borderL = para.kind === "callout" ? 3 : isSelected ? 2 : 0;
+                    const borderColor = para.kind === "callout" ? theme.accentColor : isSelected ? "#93B4E8" : "transparent";
+                    const lineExtraPad = para.lineSpacing >= 1.4 ? 6 : para.lineSpacing >= 1.15 ? 3 : 0;
+                    const hAlign = para.align === "center" ? "center" : para.align === "right" ? "end" : "start";
+                    const itemPadL = para.kind === "callout" ? 12 : isSelected ? 8 : 4;
+                    const itemPadR = 6;
+                    const innerRowWidth = pageWidth - pagePadH * 2 - itemPadL - itemPadR - borderL - 2;
+                    const hasMarker = para.bulleted || Boolean(para.numbered);
+                    const textColWidth = hasMarker ? innerRowWidth - 26 : innerRowWidth;
+                    const displayText = showParagraphMarks ? `${para.text} ¶` : para.text;
+                    return /* @__PURE__ */ jsxDEV(Panel, {
+                      direction: "row",
+                      padding: {
+                        left: itemPadL,
+                        top: 4 + lineExtraPad,
+                        right: itemPadR,
+                        bottom: 4 + lineExtraPad
+                      },
+                      spacing: 8,
+                      background: bg,
+                      borderColor,
+                      border: { left: borderL, top: 0, right: 0, bottom: 0 },
+                      alignItems: "start",
+                      onClick: () => onSelectParagraph(para.id),
+                      children: [
+                        para.bulleted ? /* @__PURE__ */ jsxDEV(Label, {
+                          text: "•",
+                          width: 18,
+                          fontSize: scaledFont,
+                          bold: true,
+                          color: theme.accentColor
+                        }, undefined, false, undefined, this) : para.numbered ? /* @__PURE__ */ jsxDEV(Label, {
+                          text: `${numberCounter}.`,
+                          width: 18,
+                          fontSize: scaledFont,
+                          bold: true,
+                          color: theme.accentColor
+                        }, undefined, false, undefined, this) : null,
+                        /* @__PURE__ */ jsxDEV(Panel, {
+                          direction: "column",
+                          width: textColWidth,
+                          minWidth: textColWidth,
+                          padding: 0,
+                          spacing: 2,
+                          children: [
+                            /* @__PURE__ */ jsxDEV(Label, {
+                              text: displayText,
+                              fontSize: scaledFont,
+                              bold: para.bold,
+                              italic: para.italic,
+                              color: para.strikethrough ? "#888888" : para.color,
+                              horizontalAlign: hAlign
+                            }, undefined, false, undefined, this),
+                            para.underline ? /* @__PURE__ */ jsxDEV(Panel, {
+                              height: 1,
+                              background: para.color,
+                              padding: 0
+                            }, undefined, false, undefined, this) : null,
+                            para.strikethrough ? /* @__PURE__ */ jsxDEV(Panel, {
+                              height: 1,
+                              background: "#999999",
+                              padding: 0
+                            }, undefined, false, undefined, this) : null
+                          ]
+                        }, undefined, true, undefined, this)
+                      ]
+                    }, para.id, true, undefined, this);
+                  })
+                }, undefined, false, undefined, this)
+              }, undefined, false, undefined, this)
+            }, undefined, false, undefined, this),
+            selectedPara ? /* @__PURE__ */ jsxDEV(Panel, {
+              direction: "row",
+              height: 34,
+              background: theme.ribbonBg,
+              borderColor: theme.ribbonBorder,
+              border: { left: 0, top: 1, right: 0, bottom: 0 },
+              padding: { left: 12, top: 0, right: 12, bottom: 0 },
+              spacing: 8,
+              alignItems: "center",
+              children: [
+                /* @__PURE__ */ jsxDEV(Label, {
+                  text: "Edit selected:",
+                  fontSize: 10.5,
+                  bold: true,
+                  color: theme.accentColor,
+                  verticalAlign: "center"
+                }, undefined, false, undefined, this),
+                /* @__PURE__ */ jsxDEV(TextInput, {
+                  flexGrow: 1,
+                  flexBasis: 0,
+                  height: 26,
+                  text: selectedPara.text,
+                  fontSize: 10.5,
+                  background: theme.controlBg,
+                  borderColor: theme.controlBorder,
+                  focusBorderColor: theme.accentColor,
+                  color: theme.ribbonText,
+                  cornerRadius: 2,
+                  onTextChanged: (val) => onUpdateParagraphText(selectedPara.id, val)
+                }, undefined, false, undefined, this)
+              ]
+            }, undefined, true, undefined, this) : null
+          ]
+        }, undefined, true, undefined, this)
       ]
     }, undefined, true, undefined, this);
   }
@@ -2959,13 +3627,15 @@
     onZoomIn,
     onZoomReset
   }) {
+    const clampedRatio = Math.max(0, Math.min(1, (zoomPercent - 70) / 70));
+    const leftTrackW = Math.round(clampedRatio * 78);
     return /* @__PURE__ */ jsxDEV(Panel, {
       direction: "row",
       height: 24,
       background: theme.statusBarBg,
       borderColor: theme.statusBarBorder,
       border: { left: 0, top: 1, right: 0, bottom: 0 },
-      padding: { left: 10, top: 0, right: 10, bottom: 0 },
+      padding: { left: 10, top: 0, right: 8, bottom: 0 },
       spacing: 12,
       alignItems: "center",
       justifyContent: "space-between",
@@ -2982,66 +3652,69 @@
             /* @__PURE__ */ jsxDEV(Label, {
               text: "Page 1 of 1",
               fontSize: 10,
-              color: theme.statusBarText
+              color: theme.statusBarText,
+              verticalAlign: "center"
             }, undefined, false, undefined, this),
             /* @__PURE__ */ jsxDEV(Label, {
               text: `${wordCount} words`,
               fontSize: 10,
-              color: theme.statusBarText
+              color: theme.statusBarText,
+              verticalAlign: "center"
+            }, undefined, false, undefined, this),
+            /* @__PURE__ */ jsxDEV(Label, {
+              text: "English (United States)",
+              fontSize: 10,
+              color: theme.statusBarText,
+              verticalAlign: "center"
             }, undefined, false, undefined, this),
             /* @__PURE__ */ jsxDEV(Label, {
               text: `Style: ${selectedStyleLabel}`,
               fontSize: 10,
-              color: theme.statusBarText
+              color: theme.statusBarText,
+              verticalAlign: "center"
             }, undefined, false, undefined, this),
             statusMessage ? /* @__PURE__ */ jsxDEV(Label, {
               text: `• ${statusMessage}`,
               fontSize: 10,
-              color: theme.statusBarText
+              color: theme.statusBarText,
+              verticalAlign: "center"
             }, undefined, false, undefined, this) : null
           ]
         }, undefined, true, undefined, this),
         /* @__PURE__ */ jsxDEV(Panel, {
           direction: "row",
-          width: 284,
-          minWidth: 284,
+          width: 294,
+          minWidth: 294,
           flexShrink: 0,
           height: 22,
           padding: 0,
-          spacing: 4,
+          spacing: 2,
           alignItems: "center",
           justifyContent: "end",
           children: [
             [
-              { id: "read", label: "Read", icon: "book" },
-              { id: "print", label: "Print", icon: "file" },
-              { id: "web", label: "Web", icon: "grid" }
+              { id: "read", icon: "book-open" },
+              { id: "print", icon: "file" },
+              { id: "web", icon: "grid" }
             ].map((vm) => {
               const isActive = vm.id === viewMode;
               return /* @__PURE__ */ jsxDEV(Panel, {
                 direction: "row",
-                width: 56,
-                minWidth: 56,
+                width: 28,
+                minWidth: 28,
                 height: 22,
-                padding: { left: 4, top: 0, right: 4, bottom: 0 },
-                spacing: 3,
+                padding: 0,
                 background: isActive ? theme.statusBarHover : "transparent",
                 alignItems: "center",
                 justifyContent: "center",
                 onClick: () => onSetViewMode(vm.id),
-                children: [
-                  /* @__PURE__ */ jsxDEV(Icon, {
-                    name: vm.icon,
-                    size: 11,
-                    color: theme.statusBarText
-                  }, undefined, false, undefined, this),
-                  /* @__PURE__ */ jsxDEV(Label, {
-                    text: vm.label,
-                    fontSize: 10,
-                    color: theme.statusBarText
-                  }, undefined, false, undefined, this)
-                ]
-              }, vm.id, true, undefined, this);
+                children: /* @__PURE__ */ jsxDEV(Icon, {
+                  name: vm.icon,
+                  size: 12,
+                  color: theme.statusBarText,
+                  strokeWidth: 1.6
+                }, undefined, false, undefined, this)
+              }, vm.id, false, undefined, this);
             }),
             /* @__PURE__ */ jsxDEV(Panel, {
               direction: "row",
@@ -3052,27 +3725,45 @@
               alignItems: "center",
               justifyContent: "center",
               onClick: onZoomOut,
-              children: /* @__PURE__ */ jsxDEV(Label, {
-                text: "−",
-                fontSize: 12,
-                color: theme.statusBarText
+              children: /* @__PURE__ */ jsxDEV(Icon, {
+                name: "minus",
+                size: 10,
+                color: theme.statusBarText,
+                strokeWidth: 1.8
               }, undefined, false, undefined, this)
             }, undefined, false, undefined, this),
             /* @__PURE__ */ jsxDEV(Panel, {
               direction: "row",
-              width: 40,
-              minWidth: 40,
+              width: 88,
+              minWidth: 88,
               height: 22,
               padding: 0,
+              spacing: 0,
               alignItems: "center",
-              justifyContent: "center",
               onClick: onZoomReset,
-              children: /* @__PURE__ */ jsxDEV(Label, {
-                text: `${zoomPercent}%`,
-                fontSize: 10,
-                color: theme.statusBarText
-              }, undefined, false, undefined, this)
-            }, undefined, false, undefined, this),
+              children: [
+                /* @__PURE__ */ jsxDEV(Panel, {
+                  width: leftTrackW,
+                  height: 1,
+                  background: theme.statusBarText,
+                  padding: 0
+                }, undefined, false, undefined, this),
+                /* @__PURE__ */ jsxDEV(Panel, {
+                  width: 4,
+                  height: 10,
+                  background: theme.statusBarText,
+                  cornerRadius: 1,
+                  padding: 0
+                }, undefined, false, undefined, this),
+                /* @__PURE__ */ jsxDEV(Panel, {
+                  flexGrow: 1,
+                  flexBasis: 0,
+                  height: 1,
+                  background: theme.statusBarText,
+                  padding: 0
+                }, undefined, false, undefined, this)
+              ]
+            }, undefined, true, undefined, this),
             /* @__PURE__ */ jsxDEV(Panel, {
               direction: "row",
               width: 22,
@@ -3082,10 +3773,28 @@
               alignItems: "center",
               justifyContent: "center",
               onClick: onZoomIn,
+              children: /* @__PURE__ */ jsxDEV(Icon, {
+                name: "plus",
+                size: 10,
+                color: theme.statusBarText,
+                strokeWidth: 1.8
+              }, undefined, false, undefined, this)
+            }, undefined, false, undefined, this),
+            /* @__PURE__ */ jsxDEV(Panel, {
+              direction: "row",
+              width: 42,
+              minWidth: 42,
+              height: 22,
+              padding: 0,
+              alignItems: "center",
+              justifyContent: "center",
+              onClick: onZoomReset,
               children: /* @__PURE__ */ jsxDEV(Label, {
-                text: "+",
-                fontSize: 12,
-                color: theme.statusBarText
+                text: `${zoomPercent}%`,
+                fontSize: 10,
+                color: theme.statusBarText,
+                horizontalAlign: "center",
+                verticalAlign: "center"
               }, undefined, false, undefined, this)
             }, undefined, false, undefined, this)
           ]
@@ -3110,6 +3819,8 @@
     const [backstageSection, setBackstageSection] = useState("info");
     const [clipboard, setClipboard] = useState(null);
     const [showRuler, setShowRuler] = useState(true);
+    const [showNavPane, setShowNavPane] = useState(false);
+    const [showParagraphMarks, setShowParagraphMarks] = useState(false);
     const [marginPreset, setMarginPreset] = useState("normal");
     const [viewMode, setViewMode] = useState("print");
     const [zoomPercent, setZoomPercent] = useState(100);
@@ -3179,9 +3890,15 @@
         fontSize: preset.fontSize,
         bold: preset.bold,
         italic: preset.italic,
+        underline: false,
+        strikethrough: false,
         color: preset.color,
         lineSpacing: preset.lineSpacing
       }), `Applied style: ${preset.label}`);
+    };
+    const handleStepFontSize = (delta) => {
+      const nextSize = Math.max(9, Math.min(32, selectedParagraph.fontSize + delta * 2));
+      updateSelected((p) => ({ ...p, fontSize: nextSize }), `Font size: ${nextSize}pt`);
     };
     const handleNewFromTemplate = (templateId) => {
       if (templateId === "blank") {
@@ -3328,6 +4045,8 @@
               selectedParagraph,
               hasClipboard: clipboard !== null,
               showRuler,
+              showNavPane,
+              showParagraphMarks,
               marginPreset,
               highlightKeyword,
               onOpenFileBackstage: () => {
@@ -3368,6 +4087,7 @@
                 setSelectedId(newId);
                 commitParagraphs(next, "Pasted paragraph");
               },
+              onFormatPainterReset: () => handleApplyQuickStyle("normal"),
               onCycleFontFamily: () => {
                 const idx = FONT_FAMILIES.indexOf(selectedParagraph.fontFamily);
                 const nextFont = FONT_FAMILIES[(idx + 1) % FONT_FAMILIES.length];
@@ -3378,29 +4098,49 @@
                 const nextSize = FONT_SIZES[(idx + 1) % FONT_SIZES.length];
                 updateSelected((p) => ({ ...p, fontSize: nextSize }), `Font size: ${nextSize}pt`);
               },
+              onStepFontSize: handleStepFontSize,
               onToggleBold: () => updateSelected((p) => ({ ...p, bold: !p.bold }), "Toggled Bold"),
               onToggleItalic: () => updateSelected((p) => ({ ...p, italic: !p.italic }), "Toggled Italic"),
               onToggleUnderline: () => updateSelected((p) => ({ ...p, underline: !p.underline }), "Toggled Underline"),
+              onToggleStrikethrough: () => updateSelected((p) => ({ ...p, strikethrough: !p.strikethrough }), "Toggled Strikethrough"),
               onCycleFontColor: () => {
                 const idx = FONT_COLORS.findIndex((c) => c.value === selectedParagraph.color);
                 const nextColor = FONT_COLORS[(idx + 1) % FONT_COLORS.length];
                 updateSelected((p) => ({ ...p, color: nextColor.value }), `Font color: ${nextColor.label}`);
               },
+              onToggleTextHighlight: () => updateSelected((p) => ({ ...p, highlight: !p.highlight }), "Toggled Text Highlight"),
               onSetAlign: (align) => updateSelected((p) => ({ ...p, align }), `Aligned ${align}`),
-              onToggleBullet: () => updateSelected((p) => ({ ...p, bulleted: !p.bulleted }), "Toggled Bullets"),
+              onToggleBullet: () => updateSelected((p) => ({ ...p, bulleted: !p.bulleted, numbered: false }), "Toggled Bullets"),
+              onToggleNumbered: () => updateSelected((p) => ({ ...p, numbered: !p.numbered, bulleted: false }), "Toggled Numbering"),
               onCycleLineSpacing: () => {
                 const nextSpacing = selectedParagraph.lineSpacing === 1 ? 1.15 : selectedParagraph.lineSpacing === 1.15 ? 1.5 : 1;
                 updateSelected((p) => ({ ...p, lineSpacing: nextSpacing }), `Line spacing: ${nextSpacing}x`);
               },
+              onToggleParagraphMarks: () => {
+                setShowParagraphMarks((m) => !m);
+                setStatusMessage(showParagraphMarks ? "Hid formatting marks" : "Showing ¶ formatting marks");
+              },
               onApplyQuickStyle: handleApplyQuickStyle,
-              onToggleFindHighlight: () => {
-                if (highlightKeyword) {
-                  setHighlightKeyword("");
-                  setStatusMessage("Cleared find highlight");
-                } else {
+              onToggleFindPane: () => {
+                const nextOpen = !showNavPane;
+                setShowNavPane(nextOpen);
+                if (nextOpen && !highlightKeyword) {
                   setHighlightKeyword("Office");
-                  setStatusMessage('Highlighted matches for "Office"');
+                } else if (!nextOpen) {
+                  setHighlightKeyword("");
                 }
+                setStatusMessage(nextOpen ? "Opened Navigation Pane" : "Closed Navigation Pane");
+              },
+              onReplaceAction: () => {
+                const updated = paragraphs.map((p) => ({
+                  ...p,
+                  text: p.text.replace(/Office 2016/g, "Office 2016 Word")
+                }));
+                commitParagraphs(updated, "Replaced 'Office 2016' occurrences");
+              },
+              onSelectFirstAction: () => {
+                setSelectedId(paragraphs[0].id);
+                setStatusMessage("Selected document title paragraph");
               },
               onInsertCallout: () => {
                 const newId = `c_${Date.now()}`;
@@ -3426,9 +4166,9 @@
                 const newId = `t_${Date.now()}`;
                 const tbl = {
                   id: newId,
-                  text: "Milestone | Owner | Status  —  Office 2016 Ribbon Demo | UI Team | Ready",
+                  text: "Inserted Summary Table",
                   styleId: "normal",
-                  fontFamily: "Consolas",
+                  fontFamily: "Calibri",
                   fontSize: 11,
                   bold: false,
                   italic: false,
@@ -3437,10 +4177,15 @@
                   align: "left",
                   bulleted: false,
                   lineSpacing: 1.15,
-                  kind: "table"
+                  kind: "table",
+                  tableRows: [
+                    ["Item", "Owner", "Timeline"],
+                    ["Office 2016 UI Review", "Design Lead", "Q4 2026"],
+                    ["Release Package", "Build Team", "Ready"]
+                  ]
                 };
                 setSelectedId(newId);
-                commitParagraphs([...paragraphs, tbl], "Inserted Summary Table row");
+                commitParagraphs([...paragraphs, tbl], "Inserted Banded Table");
               },
               onCycleTheme: handleCycleTheme,
               onSetMargins: (preset) => {
@@ -3448,16 +4193,20 @@
                 setStatusMessage(`Page margins: ${preset}`);
               },
               onToggleRuler: () => setShowRuler((r) => !r),
+              onToggleNavPane: () => setShowNavPane((n) => !n),
               onZoomReset: () => {
                 setZoomPercent(100);
                 setStatusMessage("Zoom reset to 100%");
-              }
+              },
+              onStatusHint: (msg) => setStatusMessage(msg)
             }, undefined, false, undefined, this),
             /* @__PURE__ */ jsxDEV(DocumentWorkspace, {
               theme,
               paragraphs,
               selectedId: selectedParagraph.id,
               showRuler,
+              showNavPane,
+              showParagraphMarks,
               marginPreset,
               viewMode,
               zoomPercent,
@@ -3467,7 +4216,9 @@
                 const next = paragraphs.map((p) => p.id === id ? { ...p, text } : p);
                 setParagraphs(next);
                 setDirty(true);
-              }
+              },
+              onChangeHighlightKeyword: setHighlightKeyword,
+              onCloseNavPane: () => setShowNavPane(false)
             }, undefined, false, undefined, this),
             /* @__PURE__ */ jsxDEV(StatusBar, {
               theme,

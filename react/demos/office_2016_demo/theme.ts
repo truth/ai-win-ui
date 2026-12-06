@@ -25,6 +25,7 @@ export interface OfficeTheme {
   ribbonDivider: string;
   controlBg: string;
   controlBorder: string;
+  galleryBg: string;
   buttonHoverBg: string;
   buttonActiveBg: string;
   buttonActiveBorder: string;
@@ -33,6 +34,7 @@ export interface OfficeTheme {
   // Document workspace
   workspaceBg: string;
   rulerBg: string;
+  rulerMarginBg: string;
   rulerBorder: string;
   rulerTick: string;
   pageBg: string;
@@ -79,6 +81,7 @@ export const OFFICE_THEMES: Record<OfficeThemeId, OfficeTheme> = {
     ribbonDivider: "#D6D6D6",
     controlBg: "#FFFFFF",
     controlBorder: "#C8C8C8",
+    galleryBg: "#FFFFFF",
     buttonHoverBg: "#DCE6F4",
     buttonActiveBg: "#C5D8F1",
     buttonActiveBorder: "#8AB0E2",
@@ -86,8 +89,9 @@ export const OFFICE_THEMES: Record<OfficeThemeId, OfficeTheme> = {
     accentSoftBg: "#E8EFF9",
     workspaceBg: "#E6E6E6",
     rulerBg: "#F3F3F3",
+    rulerMarginBg: "#DCDCDC",
     rulerBorder: "#D4D4D4",
-    rulerTick: "#8C8C8C",
+    rulerTick: "#787878",
     pageBg: "#FFFFFF",
     pageBorder: "#C6C6C6",
     pageText: "#262626",
@@ -128,6 +132,7 @@ export const OFFICE_THEMES: Record<OfficeThemeId, OfficeTheme> = {
     ribbonDivider: "#E2E2E2",
     controlBg: "#FFFFFF",
     controlBorder: "#CCCCCC",
+    galleryBg: "#FFFFFF",
     buttonHoverBg: "#EAF1FB",
     buttonActiveBg: "#D2E2F7",
     buttonActiveBorder: "#8AB0E2",
@@ -135,8 +140,9 @@ export const OFFICE_THEMES: Record<OfficeThemeId, OfficeTheme> = {
     accentSoftBg: "#EDF3FB",
     workspaceBg: "#F3F3F3",
     rulerBg: "#FAFAFA",
+    rulerMarginBg: "#E6E6E6",
     rulerBorder: "#DCDCDC",
-    rulerTick: "#949494",
+    rulerTick: "#8C8C8C",
     pageBg: "#FFFFFF",
     pageBorder: "#CCCCCC",
     pageText: "#262626",
@@ -177,6 +183,7 @@ export const OFFICE_THEMES: Record<OfficeThemeId, OfficeTheme> = {
     ribbonDivider: "#525252",
     controlBg: "#555555",
     controlBorder: "#3D3D3D",
+    galleryBg: "#545454",
     buttonHoverBg: "#757575",
     buttonActiveBg: "#4B6A9C",
     buttonActiveBorder: "#8AB0E2",
@@ -184,6 +191,7 @@ export const OFFICE_THEMES: Record<OfficeThemeId, OfficeTheme> = {
     accentSoftBg: "#495B75",
     workspaceBg: "#383838",
     rulerBg: "#525252",
+    rulerMarginBg: "#424242",
     rulerBorder: "#3B3B3B",
     rulerTick: "#C4C4C4",
     pageBg: "#FFFFFF",
@@ -271,4 +279,3 @@ export const QUICK_STYLES: QuickStylePreset[] = [
     lineSpacing: 1.0,
   },
 ];
-

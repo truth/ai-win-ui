@@ -1,7 +1,14 @@
 import { QuickStyleId } from "../theme.ts";
 
-export type RibbonTabId = "home" | "insert" | "design" | "layout" | "view";
-export type DocAlign = "left" | "center" | "right";
+export type RibbonTabId =
+  | "home"
+  | "insert"
+  | "design"
+  | "layout"
+  | "references"
+  | "review"
+  | "view";
+export type DocAlign = "left" | "center" | "right" | "justify";
 export type ViewModeId = "read" | "print" | "web";
 export type MarginPresetId = "normal" | "narrow" | "wide";
 
@@ -14,24 +21,31 @@ export interface DocParagraph {
   bold: boolean;
   italic: boolean;
   underline: boolean;
+  strikethrough?: boolean;
+  highlight?: boolean;
   color: string;
   align: DocAlign;
   bulleted: boolean;
+  numbered?: boolean;
   lineSpacing: number;
   kind?: "paragraph" | "callout" | "table";
+  tableRows?: string[][];
 }
 
 export interface RibbonTabInfo {
   id: RibbonTabId;
   label: string;
+  width: number;
 }
 
 export const RIBBON_TABS: RibbonTabInfo[] = [
-  { id: "home", label: "Home" },
-  { id: "insert", label: "Insert" },
-  { id: "design", label: "Design" },
-  { id: "layout", label: "Layout" },
-  { id: "view", label: "View" },
+  { id: "home", label: "Home", width: 58 },
+  { id: "insert", label: "Insert", width: 56 },
+  { id: "design", label: "Design", width: 60 },
+  { id: "layout", label: "Layout", width: 58 },
+  { id: "references", label: "References", width: 78 },
+  { id: "review", label: "Review", width: 58 },
+  { id: "view", label: "View", width: 52 },
 ];
 
 export const FONT_FAMILIES = ["Calibri", "Segoe UI", "Georgia", "Consolas"];
@@ -116,7 +130,7 @@ export const INITIAL_PARAGRAPHS: DocParagraph[] = [
   },
   {
     id: "p6",
-    text: "Live Quick Styles gallery, Font formatting (Bold, Italic, Underline, Size, Color), and Paragraph alignment.",
+    text: "Live Quick Styles gallery, Font formatting (Bold, Italic, Underline, Color, Highlight), and Paragraph alignment.",
     styleId: "normal",
     fontFamily: "Calibri",
     fontSize: 12,
@@ -130,7 +144,41 @@ export const INITIAL_PARAGRAPHS: DocParagraph[] = [
   },
   {
     id: "p7",
-    text: "Click any paragraph on this page to select it, then use the Home Ribbon controls or switch Office Themes (Colorful, White, Dark Gray) from the top-right title bar or File > Account.",
+    text: "3. Milestone Deliverables",
+    styleId: "heading2",
+    fontFamily: "Calibri",
+    fontSize: 14,
+    bold: false,
+    italic: false,
+    underline: false,
+    color: "#2F5496",
+    align: "left",
+    bulleted: false,
+    lineSpacing: 1.15,
+  },
+  {
+    id: "p8",
+    text: "Workstream Summary Table",
+    styleId: "normal",
+    fontFamily: "Calibri",
+    fontSize: 11,
+    bold: false,
+    italic: false,
+    underline: false,
+    color: "#262626",
+    align: "left",
+    bulleted: false,
+    lineSpacing: 1.15,
+    kind: "table",
+    tableRows: [
+      ["Workstream", "Owner", "Status"],
+      ["Ribbon Command Chrome", "UI Architecture", "Completed"],
+      ["Skia Subpixel Text & Layout", "Rendering Team", "Verified"],
+    ],
+  },
+  {
+    id: "p9",
+    text: "Tip: Select any paragraph below to inspect styles, test Undo/Redo, or switch Office Themes (Colorful, White, Dark Gray).",
     styleId: "normal",
     fontFamily: "Calibri",
     fontSize: 12,
@@ -174,4 +222,3 @@ export const DOCUMENT_TEMPLATES = [
     accent: "#217346",
   },
 ];
-

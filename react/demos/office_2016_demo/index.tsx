@@ -48,6 +48,8 @@ export function Office2016DemoApp() {
 
   const [clipboard, setClipboard] = useState<DocParagraph | null>(null);
   const [showRuler, setShowRuler] = useState(true);
+  const [showNavPane, setShowNavPane] = useState(false);
+  const [showParagraphMarks, setShowParagraphMarks] = useState(false);
   const [marginPreset, setMarginPreset] = useState<MarginPresetId>("normal");
   const [viewMode, setViewMode] = useState<ViewModeId>("print");
   const [zoomPercent, setZoomPercent] = useState(100);
@@ -128,11 +130,18 @@ export function Office2016DemoApp() {
         fontSize: preset.fontSize,
         bold: preset.bold,
         italic: preset.italic,
+        underline: false,
+        strikethrough: false,
         color: preset.color,
         lineSpacing: preset.lineSpacing,
       }),
       `Applied style: ${preset.label}`
     );
+  };
+
+  const handleStepFontSize = (delta: number) => {
+    const nextSize = Math.max(9, Math.min(32, selectedParagraph.fontSize + delta * 2));
+    updateSelected((p) => ({ ...p, fontSize: nextSize }), `Font size: ${nextSize}pt`);
   };
 
   const handleNewFromTemplate = (templateId: string) => {
@@ -279,6 +288,8 @@ export function Office2016DemoApp() {
             selectedParagraph={selectedParagraph}
             hasClipboard={clipboard !== null}
             showRuler={showRuler}
+            showNavPane={showNavPane}
+            showParagraphMarks={showParagraphMarks}
             marginPreset={marginPreset}
             highlightKeyword={highlightKeyword}
             onOpenFileBackstage={() => {
@@ -319,6 +330,7 @@ export function Office2016DemoApp() {
               setSelectedId(newId);
               commitParagraphs(next, "Pasted paragraph");
             }}
+            onFormatPainterReset={() => handleApplyQuickStyle("normal")}
             onCycleFontFamily={() => {
               const idx = FONT_FAMILIES.indexOf(selectedParagraph.fontFamily);
               const nextFont = FONT_FAMILIES[(idx + 1) % FONT_FAMILIES.length];
@@ -329,6 +341,7 @@ export function Office2016DemoApp() {
               const nextSize = FONT_SIZES[(idx + 1) % FONT_SIZES.length];
               updateSelected((p) => ({ ...p, fontSize: nextSize }), `Font size: ${nextSize}pt`);
             }}
+            onStepFontSize={handleStepFontSize}
             onToggleBold={() =>
               updateSelected((p) => ({ ...p, bold: !p.bold }), "Toggled Bold")
             }
@@ -338,6 +351,12 @@ export function Office2016DemoApp() {
             onToggleUnderline={() =>
               updateSelected((p) => ({ ...p, underline: !p.underline }), "Toggled Underline")
             }
+            onToggleStrikethrough={() =>
+              updateSelected(
+                (p) => ({ ...p, strikethrough: !p.strikethrough }),
+                "Toggled Strikethrough"
+              )
+            }
             onCycleFontColor={() => {
               const idx = FONT_COLORS.findIndex((c) => c.value === selectedParagraph.color);
               const nextColor = FONT_COLORS[(idx + 1) % FONT_COLORS.length];
@@ -346,11 +365,26 @@ export function Office2016DemoApp() {
                 `Font color: ${nextColor.label}`
               );
             }}
+            onToggleTextHighlight={() =>
+              updateSelected(
+                (p) => ({ ...p, highlight: !p.highlight }),
+                "Toggled Text Highlight"
+              )
+            }
             onSetAlign={(align: DocAlign) =>
               updateSelected((p) => ({ ...p, align }), `Aligned ${align}`)
             }
             onToggleBullet={() =>
-              updateSelected((p) => ({ ...p, bulleted: !p.bulleted }), "Toggled Bullets")
+              updateSelected(
+                (p) => ({ ...p, bulleted: !p.bulleted, numbered: false }),
+                "Toggled Bullets"
+              )
+            }
+            onToggleNumbered={() =>
+              updateSelected(
+                (p) => ({ ...p, numbered: !p.numbered, bulleted: false }),
+                "Toggled Numbering"
+              )
             }
             onCycleLineSpacing={() => {
               const nextSpacing =
@@ -364,15 +398,33 @@ export function Office2016DemoApp() {
                 `Line spacing: ${nextSpacing}x`
               );
             }}
+            onToggleParagraphMarks={() => {
+              setShowParagraphMarks((m) => !m);
+              setStatusMessage(
+                showParagraphMarks ? "Hid formatting marks" : "Showing ¶ formatting marks"
+              );
+            }}
             onApplyQuickStyle={handleApplyQuickStyle}
-            onToggleFindHighlight={() => {
-              if (highlightKeyword) {
-                setHighlightKeyword("");
-                setStatusMessage("Cleared find highlight");
-              } else {
+            onToggleFindPane={() => {
+              const nextOpen = !showNavPane;
+              setShowNavPane(nextOpen);
+              if (nextOpen && !highlightKeyword) {
                 setHighlightKeyword("Office");
-                setStatusMessage('Highlighted matches for "Office"');
+              } else if (!nextOpen) {
+                setHighlightKeyword("");
               }
+              setStatusMessage(nextOpen ? "Opened Navigation Pane" : "Closed Navigation Pane");
+            }}
+            onReplaceAction={() => {
+              const updated = paragraphs.map((p) => ({
+                ...p,
+                text: p.text.replace(/Office 2016/g, "Office 2016 Word"),
+              }));
+              commitParagraphs(updated, "Replaced 'Office 2016' occurrences");
+            }}
+            onSelectFirstAction={() => {
+              setSelectedId(paragraphs[0].id);
+              setStatusMessage("Selected document title paragraph");
             }}
             onInsertCallout={() => {
               const newId = `c_${Date.now()}`;
@@ -398,9 +450,9 @@ export function Office2016DemoApp() {
               const newId = `t_${Date.now()}`;
               const tbl: DocParagraph = {
                 id: newId,
-                text: "Milestone | Owner | Status  —  Office 2016 Ribbon Demo | UI Team | Ready",
+                text: "Inserted Summary Table",
                 styleId: "normal",
-                fontFamily: "Consolas",
+                fontFamily: "Calibri",
                 fontSize: 11,
                 bold: false,
                 italic: false,
@@ -410,9 +462,14 @@ export function Office2016DemoApp() {
                 bulleted: false,
                 lineSpacing: 1.15,
                 kind: "table",
+                tableRows: [
+                  ["Item", "Owner", "Timeline"],
+                  ["Office 2016 UI Review", "Design Lead", "Q4 2026"],
+                  ["Release Package", "Build Team", "Ready"],
+                ],
               };
               setSelectedId(newId);
-              commitParagraphs([...paragraphs, tbl], "Inserted Summary Table row");
+              commitParagraphs([...paragraphs, tbl], "Inserted Banded Table");
             }}
             onCycleTheme={handleCycleTheme}
             onSetMargins={(preset) => {
@@ -420,10 +477,12 @@ export function Office2016DemoApp() {
               setStatusMessage(`Page margins: ${preset}`);
             }}
             onToggleRuler={() => setShowRuler((r) => !r)}
+            onToggleNavPane={() => setShowNavPane((n) => !n)}
             onZoomReset={() => {
               setZoomPercent(100);
               setStatusMessage("Zoom reset to 100%");
             }}
+            onStatusHint={(msg) => setStatusMessage(msg)}
           />
 
           <DocumentWorkspace
@@ -431,6 +490,8 @@ export function Office2016DemoApp() {
             paragraphs={paragraphs}
             selectedId={selectedParagraph.id}
             showRuler={showRuler}
+            showNavPane={showNavPane}
+            showParagraphMarks={showParagraphMarks}
             marginPreset={marginPreset}
             viewMode={viewMode}
             zoomPercent={zoomPercent}
@@ -441,6 +502,8 @@ export function Office2016DemoApp() {
               setParagraphs(next);
               setDirty(true);
             }}
+            onChangeHighlightKeyword={setHighlightKeyword}
+            onCloseNavPane={() => setShowNavPane(false)}
           />
 
           <StatusBar
@@ -466,4 +529,3 @@ export function Office2016DemoApp() {
 
 setWindowTitle("Document1 - Word (Office 2016)");
 render(<Office2016DemoApp />);
-

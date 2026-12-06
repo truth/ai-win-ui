@@ -43,20 +43,20 @@ export function TitleBar({
       {/* Left: QAT (Quick Access Toolbar) */}
       <Panel
         direction="row"
-        width={194}
-        minWidth={194}
+        width={210}
+        minWidth={210}
         flexShrink={0}
         height={32}
         padding={0}
-        spacing={3}
+        spacing={2}
         alignItems="center"
         hitTest="client"
       >
         <Panel
           direction="row"
-          width={24}
-          minWidth={24}
-          height={24}
+          width={22}
+          minWidth={22}
+          height={22}
           cornerRadius={2}
           background={theme.accentColor === theme.titleBarBg ? theme.titleBarHover : theme.accentColor}
           alignItems="center"
@@ -64,7 +64,7 @@ export function TitleBar({
           padding={0}
           hitTest="client"
         >
-          <Label text="W" fontSize={11} bold={true} color="#FFFFFF" />
+          <Label text="W" fontSize={11} bold={true} color="#FFFFFF" verticalAlign="center" horizontalAlign="center" />
         </Panel>
 
         <Panel
@@ -79,7 +79,7 @@ export function TitleBar({
           hitTest="client"
           onClick={onSave}
         >
-          <Icon name="inbox" size={13} color={theme.titleBarText} />
+          <Icon name="save" size={13} color={theme.titleBarText} strokeWidth={1.7} />
         </Panel>
 
         <Panel
@@ -95,9 +95,10 @@ export function TitleBar({
           onClick={canUndo ? onUndo : undefined}
         >
           <Icon
-            name="chevron-left"
+            name="undo"
             size={13}
             color={canUndo ? theme.titleBarText : theme.titleBarMuted}
+            strokeWidth={1.7}
           />
         </Panel>
 
@@ -114,15 +115,29 @@ export function TitleBar({
           onClick={canRedo ? onRedo : undefined}
         >
           <Icon
-            name="chevron-right"
+            name="redo"
             size={13}
             color={canRedo ? theme.titleBarText : theme.titleBarMuted}
+            strokeWidth={1.7}
           />
+        </Panel>
+
+        <Panel
+          direction="row"
+          width={16}
+          minWidth={16}
+          height={24}
+          padding={0}
+          alignItems="center"
+          justifyContent="center"
+          hitTest="client"
+        >
+          <Icon name="chevron-down" size={9} color={theme.titleBarMuted} strokeWidth={1.8} />
         </Panel>
 
         <Divider
           vertical={true}
-          height={16}
+          height={14}
           thickness={1}
           color={theme.titleBarMuted}
           margin={{ left: 2, top: 0, right: 4, bottom: 0 }}
@@ -132,6 +147,7 @@ export function TitleBar({
           text={dirty ? "Unsaved" : "Saved"}
           fontSize={10}
           color={theme.titleBarMuted}
+          verticalAlign="center"
         />
       </Panel>
 
@@ -140,7 +156,7 @@ export function TitleBar({
         direction="row"
         flexGrow={1}
         flexBasis={0}
-        minWidth={180}
+        minWidth={160}
         height={32}
         padding={0}
         alignItems="center"
@@ -152,14 +168,15 @@ export function TitleBar({
           fontSize={12}
           color={theme.titleBarText}
           horizontalAlign="center"
+          verticalAlign="center"
         />
       </Panel>
 
       {/* Right: Theme switcher, User badge, Ribbon collapse, Win32 controls */}
       <Panel
         direction="row"
-        width={326}
-        minWidth={326}
+        width={330}
+        minWidth={330}
         flexShrink={0}
         height={32}
         padding={0}
@@ -182,14 +199,19 @@ export function TitleBar({
           hitTest="client"
           onClick={onCycleTheme}
         >
-          <Icon name="sliders" size={11} color={theme.titleBarText} />
-          <Label text={`Theme: ${theme.label}`} fontSize={10} color={theme.titleBarText} />
+          <Icon name="palette" size={12} color={theme.titleBarText} strokeWidth={1.7} />
+          <Label
+            text={`Theme: ${theme.label}`}
+            fontSize={10}
+            color={theme.titleBarText}
+            verticalAlign="center"
+          />
         </Panel>
 
         <Panel
           direction="row"
-          width={68}
-          minWidth={68}
+          width={70}
+          minWidth={70}
           height={22}
           padding={{ left: 6, top: 0, right: 6, bottom: 0 }}
           spacing={4}
@@ -198,8 +220,13 @@ export function TitleBar({
           justifyContent="center"
           hitTest="client"
         >
-          <Icon name="user" size={11} color={theme.titleBarText} />
-          <Label text="Sign in" fontSize={10} color={theme.titleBarMuted} />
+          <Icon name="user" size={11} color={theme.titleBarText} strokeWidth={1.7} />
+          <Label
+            text="Sign in"
+            fontSize={10}
+            color={theme.titleBarMuted}
+            verticalAlign="center"
+          />
         </Panel>
 
         <Panel
@@ -217,6 +244,7 @@ export function TitleBar({
             name={ribbonCollapsed ? "chevron-down" : "chevron-up"}
             size={12}
             color={theme.titleBarText}
+            strokeWidth={1.7}
           />
         </Panel>
 

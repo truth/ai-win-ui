@@ -216,6 +216,66 @@ public:
             outFilledDefault = true;
             return "M 0 0 A 24 24 0 0 1 24 24 L 24 0 Z";
         }
+        if (iconName == "save") {
+            return "M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z M17 21v-8H7v8 M7 3v5h8";
+        }
+        if (iconName == "undo") {
+            return "M9 14L4 9l5-5 M20 20v-7a4 4 0 0 0-4-4H4";
+        }
+        if (iconName == "redo") {
+            return "M15 14l5-5-5-5 M4 20v-7a4 4 0 0 1 4-4h12";
+        }
+        if (iconName == "clipboard") {
+            return "M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2 M9 2h6a1 1 0 0 1 1 1v2a1 1 0 0 1-1 1H9a1 1 0 0 1-1-1V3a1 1 0 0 1 1-1z";
+        }
+        if (iconName == "scissors") {
+            return "M6 6a3 3 0 1 0 0 6 3 3 0 1 0 0-6z M6 12a3 3 0 1 0 0 6 3 3 0 1 0 0-6z M20 4L8.12 15.88 M14.47 14.48L20 20 M8.12 8.12L12 12";
+        }
+        if (iconName == "copy") {
+            return "M9 9h11a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H9a2 2 0 0 1-2-2v-9a2 2 0 0 1 2-2z M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1";
+        }
+        if (iconName == "paintbrush") {
+            return "M18.37 2.63L14 7l-1.59-1.59a2 2 0 0 0-2.82 0L8 7l9 9 1.59-1.59a2 2 0 0 0 0-2.82L17 10l4.37-4.37a2.12 2.12 0 1 0-3-3z M9 8c-2 3-4 3.5-7 4l8 10c2-1 6-5 6-7";
+        }
+        if (iconName == "align-left") {
+            return "M3 6h18 M3 10h12 M3 14h18 M3 18h12";
+        }
+        if (iconName == "align-center") {
+            return "M3 6h18 M6 10h12 M3 14h18 M6 18h12";
+        }
+        if (iconName == "align-right") {
+            return "M3 6h18 M9 10h12 M3 14h18 M9 18h12";
+        }
+        if (iconName == "align-justify") {
+            return "M3 6h18 M3 10h18 M3 14h18 M3 18h18";
+        }
+        if (iconName == "list-bullet") {
+            return "M8 6h13 M8 12h13 M8 18h13 M3 6h1 M3 12h1 M3 18h1";
+        }
+        if (iconName == "list-ordered") {
+            return "M10 6h11 M10 12h11 M10 18h11 M4 6h1v4 M4 10h2 M6 18H4c0-1 2-2 2-3s-1-1.5-2-1";
+        }
+        if (iconName == "line-spacing") {
+            return "M11 6h10 M11 12h10 M11 18h10 M5 5v14 M3 7l2-2 2 2 M3 17l2 2 2-2";
+        }
+        if (iconName == "lightbulb") {
+            return "M9 18h6 M10 22h4 M12 2a7 7 0 0 0-4 12.74V17h8v-2.26A7 7 0 0 0 12 2z";
+        }
+        if (iconName == "palette") {
+            return "M12 2a10 10 0 0 0 0 20c1.5 0 2.5-1 2.5-2.2 0-.6-.2-1.1-.6-1.5-.3-.4-.5-.9-.5-1.4 0-1.1.9-2 2-2h2.6A4 4 0 0 0 22 11c0-5-4.5-9-10-9z M7.5 10.5h.01 M10.5 7.5h.01 M14.5 7.5h.01 M17.5 10.5h.01";
+        }
+        if (iconName == "table") {
+            return "M3 5h18v14H3z M3 10h18 M3 14h18 M9 5v14 M15 5v14";
+        }
+        if (iconName == "replace") {
+            return "M4 7h11 M12 4l3 3-3 3 M20 17H9 M12 14l-3 3 3 3";
+        }
+        if (iconName == "image") {
+            return "M3 5h18v14H3z M8.5 10a1.5 1.5 0 1 0 0-3 1.5 1.5 0 1 0 0 3z M21 16l-5-5-6 6-3-3-4 4";
+        }
+        if (iconName == "sidebar") {
+            return "M3 4h18v16H3z M9 4v16";
+        }
         // Fallback: circle
         return "M12 4a8 8 0 1 0 0 16 8 8 0 1 0 0-16z";
     }

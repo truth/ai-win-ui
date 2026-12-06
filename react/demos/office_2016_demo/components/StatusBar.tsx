@@ -28,6 +28,9 @@ export function StatusBar({
   onZoomIn,
   onZoomReset,
 }: StatusBarProps) {
+  const clampedRatio = Math.max(0, Math.min(1, (zoomPercent - 70) / 70));
+  const leftTrackW = Math.round(clampedRatio * 78);
+
   return (
     <Panel
       direction="row"
@@ -35,12 +38,12 @@ export function StatusBar({
       background={theme.statusBarBg}
       borderColor={theme.statusBarBorder}
       border={{ left: 0, top: 1, right: 0, bottom: 0 }}
-      padding={{ left: 10, top: 0, right: 10, bottom: 0 }}
+      padding={{ left: 10, top: 0, right: 8, bottom: 0 }}
       spacing={12}
       alignItems="center"
       justifyContent="space-between"
     >
-      {/* Left: Page, Words, Active Style & Feedback */}
+      {/* Left: Page, Words, Language, Active Style & Feedback */}
       <Panel
         direction="row"
         flexGrow={1}
@@ -50,50 +53,49 @@ export function StatusBar({
         spacing={14}
         alignItems="center"
       >
-        <Label text="Page 1 of 1" fontSize={10} color={theme.statusBarText} />
-        <Label text={`${wordCount} words`} fontSize={10} color={theme.statusBarText} />
-        <Label text={`Style: ${selectedStyleLabel}`} fontSize={10} color={theme.statusBarText} />
+        <Label text="Page 1 of 1" fontSize={10} color={theme.statusBarText} verticalAlign="center" />
+        <Label text={`${wordCount} words`} fontSize={10} color={theme.statusBarText} verticalAlign="center" />
+        <Label text="English (United States)" fontSize={10} color={theme.statusBarText} verticalAlign="center" />
+        <Label text={`Style: ${selectedStyleLabel}`} fontSize={10} color={theme.statusBarText} verticalAlign="center" />
         {statusMessage ? (
-          <Label text={`• ${statusMessage}`} fontSize={10} color={theme.statusBarText} />
+          <Label text={`• ${statusMessage}`} fontSize={10} color={theme.statusBarText} verticalAlign="center" />
         ) : null}
       </Panel>
 
-      {/* Right: View Modes + Zoom */}
+      {/* Right: Authentic Word 2016 View Icons + Zoom Slider Track */}
       <Panel
         direction="row"
-        width={284}
-        minWidth={284}
+        width={294}
+        minWidth={294}
         flexShrink={0}
         height={22}
         padding={0}
-        spacing={4}
+        spacing={2}
         alignItems="center"
         justifyContent="end"
       >
         {(
           [
-            { id: "read", label: "Read", icon: "book" },
-            { id: "print", label: "Print", icon: "file" },
-            { id: "web", label: "Web", icon: "grid" },
-          ] as { id: ViewModeId; label: string; icon: string }[]
+            { id: "read", icon: "book-open" },
+            { id: "print", icon: "file" },
+            { id: "web", icon: "grid" },
+          ] as { id: ViewModeId; icon: string }[]
         ).map((vm) => {
           const isActive = vm.id === viewMode;
           return (
             <Panel
               key={vm.id}
               direction="row"
-              width={56}
-              minWidth={56}
+              width={28}
+              minWidth={28}
               height={22}
-              padding={{ left: 4, top: 0, right: 4, bottom: 0 }}
-              spacing={3}
+              padding={0}
               background={isActive ? theme.statusBarHover : "transparent"}
               alignItems="center"
               justifyContent="center"
               onClick={() => onSetViewMode(vm.id)}
             >
-              <Icon name={vm.icon} size={11} color={theme.statusBarText} />
-              <Label text={vm.label} fontSize={10} color={theme.statusBarText} />
+              <Icon name={vm.icon} size={12} color={theme.statusBarText} strokeWidth={1.6} />
             </Panel>
           );
         })}
@@ -108,20 +110,23 @@ export function StatusBar({
           justifyContent="center"
           onClick={onZoomOut}
         >
-          <Label text="−" fontSize={12} color={theme.statusBarText} />
+          <Icon name="minus" size={10} color={theme.statusBarText} strokeWidth={1.8} />
         </Panel>
 
+        {/* Hairline Zoom Track + Thumb */}
         <Panel
           direction="row"
-          width={40}
-          minWidth={40}
+          width={88}
+          minWidth={88}
           height={22}
           padding={0}
+          spacing={0}
           alignItems="center"
-          justifyContent="center"
           onClick={onZoomReset}
         >
-          <Label text={`${zoomPercent}%`} fontSize={10} color={theme.statusBarText} />
+          <Panel width={leftTrackW} height={1} background={theme.statusBarText} padding={0} />
+          <Panel width={4} height={10} background={theme.statusBarText} cornerRadius={1} padding={0} />
+          <Panel flexGrow={1} flexBasis={0} height={1} background={theme.statusBarText} padding={0} />
         </Panel>
 
         <Panel
@@ -134,7 +139,26 @@ export function StatusBar({
           justifyContent="center"
           onClick={onZoomIn}
         >
-          <Label text="+" fontSize={12} color={theme.statusBarText} />
+          <Icon name="plus" size={10} color={theme.statusBarText} strokeWidth={1.8} />
+        </Panel>
+
+        <Panel
+          direction="row"
+          width={42}
+          minWidth={42}
+          height={22}
+          padding={0}
+          alignItems="center"
+          justifyContent="center"
+          onClick={onZoomReset}
+        >
+          <Label
+            text={`${zoomPercent}%`}
+            fontSize={10}
+            color={theme.statusBarText}
+            horizontalAlign="center"
+            verticalAlign="center"
+          />
         </Panel>
       </Panel>
     </Panel>
