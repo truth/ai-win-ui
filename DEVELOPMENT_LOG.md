@@ -1,5 +1,12 @@
 # 开发日志
 
+## 2026-12-06
+
+- **Office 2016 (Word 2016) 高保真样式 Demo 与矢量图标库扩展**（分支 `feature/office-2016-demo`）
+  - **原生图标底座扩展 ([`src/ui_icons.h`](src/ui_icons.h))**：新增 `save`、`undo`、`redo`、`clipboard`、`scissors`、`copy`、`paintbrush`、`align-left/center/right/justify`、`list-bullet/ordered`、`line-spacing`、`lightbulb`、`palette`、`table`、`replace`、`image`、`sidebar` 共 20 个 24×24 Office 矢量图标；
+  - **高保真 React JSX Word 2016 界面 (`react/demos/office_2016_demo/`)**：无边框自定义蓝顶栏（QAT 快捷工具栏 + 文档状态 + 三套官方主题切换 `Colorful / White / Dark Gray` + Win32 控制按钮）、无缝融接激活 Tab 的完整 Ribbon 功能区（`File` Backstage + `Home / Insert / Design / Layout / References / Review / View`、`Styles` 内嵌画廊、文字颜色/高亮底条与对齐按钮组）、双色水平标尺、可选左侧 `Navigation` 导航窗格、带纸张阴影与蓝底条纹表格的 A4 工作区、底部固定 `Edit selected:` 行内编辑栏及带缩放滑轨的 `StatusBar`；
+  - **构建、打包与回归验证 ([`scripts/run_office_react.ps1`](scripts/run_office_react.ps1), [`scripts/package_react_app.ps1`](scripts/package_react_app.ps1))**：接入一键运行脚本与 `-App office2016` EXE/ZIP 打包；`tsc` 零报错、`office_2016_demo.bundle.js`（`165,110` 字节）与 `1298×887` 实机渲染核验无裁切、`react_unit_test.exe` **6/6 PASS**、`run_ci_local.ps1 -SkipBuild` **7/7 PASS**。
+
 ## 2026-11-21
 
 - **学生仪表盘 UI 像素级对齐、`<Panel>` 原生点击与无原生标题栏支持**（分支 `feature/react-student-dashboard`）
