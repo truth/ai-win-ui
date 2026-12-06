@@ -113,19 +113,19 @@ uint32_t ReactNodeRegistry::NextEventSeq(uint32_t nodeId) {
     return ++it->second.currentEventSeq;
 }
 
-TreeView* ReactNodeRegistry::FindOwningTreeView(uint32_t nodeId) const {
+uint32_t ReactNodeRegistry::FindOwningTreeViewId(uint32_t nodeId) const {
     uint32_t curId = nodeId;
     while (curId != 0) {
         auto it = m_nodes.find(curId);
         if (it == m_nodes.end()) {
-            return nullptr;
+            return 0;
         }
         if (it->second.type == NodeTypeId::TreeView) {
-            return dynamic_cast<TreeView*>(it->second.ptr);
+            return curId;
         }
         curId = it->second.parentId;
     }
-    return nullptr;
+    return 0;
 }
 
 void ReactNodeRegistry::EraseSubtreeEntries(UIElement* el) {
@@ -243,7 +243,7 @@ void ReactNodeRegistry::CreateNode(uint32_t nodeId, NodeTypeId typeId) {
     m_ptrToId.emplace(rawPtr, nodeId);
 }
 
-void ReactNodeRegistry::AppendChild(uint32_t parentId, uint32_t childId, std::unordered_set<TreeView*>& dirtyTrees) {
+void ReactNodeRegistry::AppendChild(uint32_t parentId, uint32_t childId, std::unordered_set<uint32_t>& dirtyTreeIds) {
     auto pit = m_nodes.find(parentId);
     auto cit = m_nodes.find(childId);
     if (pit == m_nodes.end() || cit == m_nodes.end() || !pit->second.ptr || !cit->second.ptr) {
@@ -265,12 +265,12 @@ void ReactNodeRegistry::AppendChild(uint32_t parentId, uint32_t childId, std::un
     cit->second.parentId = parentId;
     pit->second.ptr->AddChild(std::move(childOwned));
 
-    if (TreeView* tv = FindOwningTreeView(parentId)) {
-        dirtyTrees.insert(tv);
+    if (uint32_t tvId = FindOwningTreeViewId(parentId)) {
+        dirtyTreeIds.insert(tvId);
     }
 }
 
-void ReactNodeRegistry::InsertBefore(uint32_t parentId, uint32_t childId, uint32_t beforeId, std::unordered_set<TreeView*>& dirtyTrees) {
+void ReactNodeRegistry::InsertBefore(uint32_t parentId, uint32_t childId, uint32_t beforeId, std::unordered_set<uint32_t>& dirtyTreeIds) {
     auto pit = m_nodes.find(parentId);
     auto cit = m_nodes.find(childId);
     if (pit == m_nodes.end() || cit == m_nodes.end() || !pit->second.ptr || !cit->second.ptr) {
@@ -296,12 +296,12 @@ void ReactNodeRegistry::InsertBefore(uint32_t parentId, uint32_t childId, uint32
     cit->second.parentId = parentId;
     pit->second.ptr->InsertChildBefore(std::move(childOwned), beforePtr);
 
-    if (TreeView* tv = FindOwningTreeView(parentId)) {
-        dirtyTrees.insert(tv);
+    if (uint32_t tvId = FindOwningTreeViewId(parentId)) {
+        dirtyTreeIds.insert(tvId);
     }
 }
 
-void ReactNodeRegistry::RemoveChild(uint32_t parentId, uint32_t childId, std::unordered_set<TreeView*>& dirtyTrees) {
+void ReactNodeRegistry::RemoveChild(uint32_t parentId, uint32_t childId, std::unordered_set<uint32_t>& dirtyTreeIds) {
     auto pit = m_nodes.find(parentId);
     auto cit = m_nodes.find(childId);
     if (pit == m_nodes.end() || cit == m_nodes.end() || !pit->second.ptr || !cit->second.ptr) {
@@ -313,21 +313,21 @@ void ReactNodeRegistry::RemoveChild(uint32_t parentId, uint32_t childId, std::un
     if (detached) {
         cit->second.ownedUnattached = std::move(detached);
     }
-    if (TreeView* tv = FindOwningTreeView(parentId)) {
-        dirtyTrees.insert(tv);
+    if (uint32_t tvId = FindOwningTreeViewId(parentId)) {
+        dirtyTreeIds.insert(tvId);
     }
 }
 
-void ReactNodeRegistry::DestroyNode(uint32_t nodeId, std::unordered_set<TreeView*>& dirtyTrees) {
+void ReactNodeRegistry::DestroyNode(uint32_t nodeId, std::unordered_set<uint32_t>& dirtyTreeIds) {
     auto it = m_nodes.find(nodeId);
     if (it == m_nodes.end()) {
         return;
     }
     UIElement* ptr = it->second.ptr;
     const uint32_t parentId = it->second.parentId;
-    TreeView* owningTv = FindOwningTreeView(parentId);
-    if (owningTv && it->second.type == NodeTypeId::TreeItem) {
-        dirtyTrees.insert(owningTv);
+    const uint32_t owningTvId = FindOwningTreeViewId(parentId);
+    if (owningTvId != 0 && it->second.type == NodeTypeId::TreeItem) {
+        dirtyTreeIds.insert(owningTvId);
     }
 
     if (ptr) {
@@ -582,7 +582,7 @@ void ReactNodeRegistry::ApplyProp(
     const MutationOp& op,
     bool& outNeedsLayout,
     bool& outNeedsPaint,
-    std::unordered_set<TreeView*>& dirtyTrees) {
+    std::unordered_set<uint32_t>& dirtyTreeIds) {
     auto it = m_nodes.find(op.nodeId);
     if (it == m_nodes.end() || !it->second.ptr) {
         return;
@@ -1597,8 +1597,8 @@ void ReactNodeRegistry::ApplyProp(
                     break;
             }
             if (itemChanged) {
-                if (TreeView* tv = FindOwningTreeView(op.nodeId)) {
-                    dirtyTrees.insert(tv);
+                if (uint32_t tvId = FindOwningTreeViewId(op.nodeId)) {
+                    dirtyTreeIds.insert(tvId);
                     touchPaint();
                 }
             }
@@ -1731,7 +1731,7 @@ void ReactNodeRegistry::ApplyBatch(MutationBatch&& batch) {
 
     bool structuralOrLayoutChanged = batch.needsLayout;
     bool didSetRoot = false;
-    std::unordered_set<TreeView*> dirtyTrees;
+    std::unordered_set<uint32_t> dirtyTreeIds;
 
     for (const auto& op : batch.ops) {
         switch (op.type) {
@@ -1745,7 +1745,7 @@ void ReactNodeRegistry::ApplyBatch(MutationBatch&& batch) {
             case MutationOpType::SetPropStr: {
                 bool propNeedsLayout = false;
                 bool propNeedsPaint = false;
-                ApplyProp(op, propNeedsLayout, propNeedsPaint, dirtyTrees);
+                ApplyProp(op, propNeedsLayout, propNeedsPaint, dirtyTreeIds);
                 if (propNeedsLayout) {
                     structuralOrLayoutChanged = true;
                 }
@@ -1756,19 +1756,19 @@ void ReactNodeRegistry::ApplyBatch(MutationBatch&& batch) {
                 ApplyEventMask(op.nodeId, op.uintArg);
                 break;
             case MutationOpType::AppendChild:
-                AppendChild(op.parentId, op.nodeId, dirtyTrees);
+                AppendChild(op.parentId, op.nodeId, dirtyTreeIds);
                 structuralOrLayoutChanged = true;
                 break;
             case MutationOpType::InsertBefore:
-                InsertBefore(op.parentId, op.nodeId, op.refId, dirtyTrees);
+                InsertBefore(op.parentId, op.nodeId, op.refId, dirtyTreeIds);
                 structuralOrLayoutChanged = true;
                 break;
             case MutationOpType::RemoveChild:
-                RemoveChild(op.parentId, op.nodeId, dirtyTrees);
+                RemoveChild(op.parentId, op.nodeId, dirtyTreeIds);
                 structuralOrLayoutChanged = true;
                 break;
             case MutationOpType::DestroyNode:
-                DestroyNode(op.nodeId, dirtyTrees);
+                DestroyNode(op.nodeId, dirtyTreeIds);
                 structuralOrLayoutChanged = true;
                 break;
             case MutationOpType::SetRoot:
@@ -1799,7 +1799,7 @@ void ReactNodeRegistry::ApplyBatch(MutationBatch&& batch) {
                 break;
             }
             case MutationOpType::ResetTree:
-                dirtyTrees.clear();
+                dirtyTreeIds.clear();
                 ResetTree();
                 structuralOrLayoutChanged = true;
                 break;
@@ -1869,10 +1869,13 @@ void ReactNodeRegistry::ApplyBatch(MutationBatch&& batch) {
         }
     }
 
-    for (TreeView* tv : dirtyTrees) {
-        if (tv) {
-            tv->RebuildNodesFromChildren();
-            tv->InvalidateSelf(6.0f);
+    for (uint32_t tvId : dirtyTreeIds) {
+        auto it = m_nodes.find(tvId);
+        if (it != m_nodes.end() && it->second.type == NodeTypeId::TreeView && it->second.ptr) {
+            if (auto* tv = dynamic_cast<TreeView*>(it->second.ptr)) {
+                tv->RebuildNodesFromChildren();
+                tv->InvalidateSelf(6.0f);
+            }
         }
     }
 

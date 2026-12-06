@@ -9,7 +9,6 @@
 #include <unordered_map>
 #include <unordered_set>
 
-class TreeView;
 class UIElement;
 
 namespace ai_win_ui::react {
@@ -43,21 +42,21 @@ private:
     };
 
     void CreateNode(uint32_t nodeId, NodeTypeId typeId);
-    void AppendChild(uint32_t parentId, uint32_t childId, std::unordered_set<TreeView*>& dirtyTrees);
-    void InsertBefore(uint32_t parentId, uint32_t childId, uint32_t beforeId, std::unordered_set<TreeView*>& dirtyTrees);
-    void RemoveChild(uint32_t parentId, uint32_t childId, std::unordered_set<TreeView*>& dirtyTrees);
-    void DestroyNode(uint32_t nodeId, std::unordered_set<TreeView*>& dirtyTrees);
+    void AppendChild(uint32_t parentId, uint32_t childId, std::unordered_set<uint32_t>& dirtyTreeIds);
+    void InsertBefore(uint32_t parentId, uint32_t childId, uint32_t beforeId, std::unordered_set<uint32_t>& dirtyTreeIds);
+    void RemoveChild(uint32_t parentId, uint32_t childId, std::unordered_set<uint32_t>& dirtyTreeIds);
+    void DestroyNode(uint32_t nodeId, std::unordered_set<uint32_t>& dirtyTreeIds);
     void SetRoot(uint32_t nodeId);
     void ApplyProp(
         const MutationOp& op,
         bool& outNeedsLayout,
         bool& outNeedsPaint,
-        std::unordered_set<TreeView*>& dirtyTrees);
+        std::unordered_set<uint32_t>& dirtyTreeIds);
     void ApplyEventMask(uint32_t nodeId, uint32_t mask);
     void EmitEvent(UiEvent&& ev);
 
     uint32_t NextEventSeq(uint32_t nodeId);
-    TreeView* FindOwningTreeView(uint32_t nodeId) const;
+    uint32_t FindOwningTreeViewId(uint32_t nodeId) const;
     void EraseSubtreeEntries(UIElement* el);
 
     IReactHostSurface& m_surface;
