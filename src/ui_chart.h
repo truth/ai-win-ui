@@ -14,7 +14,7 @@
 #include <vector>
 
 struct ChartSeries {
-    enum class Type { Line, Bar, Area, Pie, Donut };
+    enum class Type { Line, Bar, Area, Pie, Donut, Radar };
 
     std::wstring name;
     Type type = Type::Line;
@@ -45,6 +45,10 @@ public:
     // ---- data -------------------------------------------------------------
     void AddSeries(ChartSeries series) {
         m_series.push_back(std::move(series));
+        UpdateSummary();
+    }
+    void ClearSeries() {
+        m_series.clear();
         UpdateSummary();
     }
     size_t SeriesCount() const { return m_series.size(); }
@@ -113,6 +117,15 @@ public:
         return false;
     }
 
+    bool HasRadar() const {
+        for (const auto& s : m_series) {
+            if (s.visible && s.type == ChartSeries::Type::Radar) {
+                return true;
+            }
+        }
+        return false;
+    }
+
     // ---- rendering --------------------------------------------------------
     void Render(IRenderer& renderer) override {
         if (!renderer.IntersectsDirtyRect(m_bounds)) return;
@@ -132,6 +145,10 @@ public:
 
         if (HasPieOrDonut()) {
             DrawPieOrDonut(renderer);
+            return;
+        }
+        if (HasRadar()) {
+            DrawRadar(renderer);
             return;
         }
 
@@ -323,7 +340,7 @@ private:
             top += th + gap + ScaleValue(4.0f);
         }
 
-        if (HasPieOrDonut()) {
+        if (HasPieOrDonut() || HasRadar()) {
             m_plot = Rect::Make(m_bounds.left + pad, top, m_bounds.right - pad, m_bounds.bottom - pad);
             return;
         }
@@ -515,6 +532,78 @@ private:
             } else {
                 const std::wstring& single = !centerValue.empty() ? centerValue : centerTitle;
                 DrawText(renderer, single, holeBox, ColorFromHex(0x181D27), TextHorizontalAlign::Center, 700, fontSize + 3.0f);
+            }
+        }
+    }
+
+    void DrawRadar(IRenderer& renderer) const {
+        size_t nAxes = m_categories.size();
+        float dataMax = 0.0f;
+        for (const auto& s : m_series) {
+            if (!s.visible || s.type != ChartSeries::Type::Radar) continue;
+            nAxes = std::max(nAxes, s.values.size());
+            for (float v : s.values) {
+                if (std::isfinite(v)) dataMax = std::max(dataMax, v);
+            }
+        }
+        if (nAxes < 3) nAxes = 5;
+        const float maxVal = m_manualRange && m_yMax > m_yMin ? m_yMax : std::max(100.0f, dataMax);
+
+        const float cx = (m_plot.left + m_plot.right) * 0.5f;
+        const float cy = (m_plot.top + m_plot.bottom) * 0.5f;
+        const float outerR = std::max(16.0f, std::min(m_plot.Width(), m_plot.Height()) * 0.35f);
+        constexpr float kPi = 3.14159265f;
+
+        auto vertexAt = [&](size_t idx, float r) -> PointF {
+            const float angle = -kPi * 0.5f + (2.0f * kPi * static_cast<float>(idx)) / static_cast<float>(nAxes);
+            return PointF{cx + r * std::cos(angle), cy + r * std::sin(angle)};
+        };
+
+        // 4 concentric N-gon web rings
+        for (int ring = 1; ring <= 4; ++ring) {
+            const float rr = outerR * (static_cast<float>(ring) / 4.0f);
+            std::vector<PointF> ringPts;
+            ringPts.reserve(nAxes + 1);
+            for (size_t i = 0; i < nAxes; ++i) {
+                ringPts.push_back(vertexAt(i, rr));
+            }
+            ringPts.push_back(ringPts.front());
+            renderer.DrawPolyline(ringPts, gridColor, 1.0f);
+        }
+
+        // Radial spokes + axis vertex labels
+        const float lblR = outerR + ScaleValue(16.0f);
+        const float lblHalfW = ScaleValue(38.0f);
+        const float lblH = std::max(ScaleValue(16.0f), TextH());
+        for (size_t i = 0; i < nAxes; ++i) {
+            const PointF tip = vertexAt(i, outerR);
+            renderer.DrawLine(PointF{cx, cy}, tip, gridColor, 1.0f);
+            if (i < m_categories.size() && !m_categories[i].empty()) {
+                const PointF lp = vertexAt(i, lblR);
+                const Rect box = Rect::Make(lp.x - lblHalfW, lp.y - lblH * 0.5f, lp.x + lblHalfW, lp.y + lblH * 0.5f);
+                DrawText(renderer, m_categories[i], box, textColor, TextHorizontalAlign::Center, 500, std::max(9.0f, fontSize - 1.0f));
+            }
+        }
+
+        // Data polygons
+        for (size_t sIdx = 0; sIdx < m_series.size(); ++sIdx) {
+            const auto& s = m_series[sIdx];
+            if (!s.visible || s.type != ChartSeries::Type::Radar || s.values.empty()) continue;
+            const Color c = SeriesColor(sIdx);
+            std::vector<PointF> poly;
+            poly.reserve(nAxes);
+            for (size_t i = 0; i < nAxes; ++i) {
+                const float v = (i < s.values.size() && std::isfinite(s.values[i])) ? s.values[i] : 0.0f;
+                const float frac = std::clamp(v / maxVal, 0.05f, 1.0f);
+                poly.push_back(vertexAt(i, outerR * frac));
+            }
+            renderer.FillPolygon(poly, Color{c.r, c.g, c.b, 0.28f});
+            std::vector<PointF> outline = poly;
+            outline.push_back(poly.front());
+            renderer.DrawPolyline(outline, c, ScaleValue(strokeWidth));
+            const float dotR = ScaleValue(2.8f);
+            for (const auto& pt : poly) {
+                renderer.FillRoundedRect(Rect::Make(pt.x - dotR, pt.y - dotR, pt.x + dotR, pt.y + dotR), c, dotR);
             }
         }
     }
@@ -775,8 +864,11 @@ private:
         const Rect box = Rect::Make(x, y, x + w, y + h);
         renderer.FillRoundedRect(box, tooltipBackground, ScaleValue(6.0f));
         renderer.DrawRoundedRect(box, borderColor, 1.0f, ScaleValue(6.0f));
+        const float bgLum = (tooltipBackground.r + tooltipBackground.g + tooltipBackground.b) / 3.0f;
+        const Color tipValColor = (bgLum > 0.6f) ? ColorFromHex(0x1E293B) : ColorFromHex(0xE6EDF3);
+        const Color tipHdrColor = (bgLum > 0.6f) ? ColorFromHex(0x475569) : textColor;
         float ty = y + pad;
-        DrawText(renderer, header, Rect::Make(x + pad, ty, x + w - pad, ty + lineH), textColor,
+        DrawText(renderer, header, Rect::Make(x + pad, ty, x + w - pad, ty + lineH), tipHdrColor,
                  TextHorizontalAlign::Start);
         ty += lineH;
         const float sw = ScaleValue(8.0f);
@@ -785,7 +877,7 @@ private:
             const Color swatchCol = HasPieOrDonut() ? SliceColor(m_series[s], idx) : SeriesColor(s);
             renderer.FillRect(Rect::Make(x + pad, cy - sw * 0.5f, x + pad + sw, cy + sw * 0.5f), swatchCol);
             DrawText(renderer, line, Rect::Make(x + pad + sw + ScaleValue(6.0f), ty, x + w - pad, ty + lineH),
-                     ColorFromHex(0xE6EDF3), TextHorizontalAlign::Start);
+                     tipValColor, TextHorizontalAlign::Start);
             ty += lineH;
         }
     }

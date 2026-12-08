@@ -22,6 +22,8 @@ export const enum NodeType {
   FinancialChart = 19,
   CircularProgress = 20,
   Image = 21,
+  Chart = 22,
+  SparklineChart = 23,
 }
 
 export const enum Prop {
@@ -43,6 +45,7 @@ export const enum Prop {
   StyleRef = 16,
   HitTestRole = 17,
   WindowChrome = 18,
+  WindowBackdrop = 19,
 
   Direction = 20,
   AlignItems = 21,
@@ -60,6 +63,8 @@ export const enum Prop {
   GradientStart = 33,
   GradientEnd = 34,
   GradientAngle = 35,
+  BackdropBlur = 36,
+  BackgroundImage = 37,
 
   Text = 40,
   FontSize = 41,
@@ -144,6 +149,12 @@ export const enum Prop {
   PeriodLabel = 146,
 
   Src = 150,
+
+  ChartDataJson = 155,
+  SparklineValuesJson = 156,
+  Smooth = 157,
+  AreaFill = 158,
+  ShowBaseline = 159,
 }
 
 export const enum EventType {
@@ -189,6 +200,8 @@ export const TAG_TO_NODE_TYPE: Record<string, NodeType> = {
   FinancialChart: NodeType.FinancialChart,
   CircularProgress: NodeType.CircularProgress,
   Image: NodeType.Image,
+  Chart: NodeType.Chart,
+  SparklineChart: NodeType.SparklineChart,
 };
 
 export interface ThicknessObject {

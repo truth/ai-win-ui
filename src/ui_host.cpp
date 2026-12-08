@@ -743,6 +743,7 @@ public:
             }
             if (m_batchUpdateDepth == 0 && m_hwnd) {
                 if (m_batchNeedsLayout) {
+                    ApplyChromeFromRootIfNeeded();
                     UpdateLayout();
                     m_batchNeedsLayout = false;
                     InvalidateRect(m_hwnd, nullptr, FALSE);
@@ -1038,42 +1039,56 @@ private:
     }
 
     void ApplyChromeFromRootIfNeeded() {
-        if (!m_root || m_chromeEnvForced) {
+        if (!m_root) {
             return;
         }
-        const auto request = m_root->GetWindowChromeRequest();
-        if (request == UIElement::WindowChromeRequest::Unspecified) {
-            return;
+        if (!m_chromeEnvForced) {
+            const auto request = m_root->GetWindowChromeRequest();
+            if (request != UIElement::WindowChromeRequest::Unspecified) {
+                WindowChromeMode desired = WindowChromeMode::System;
+                if (request == UIElement::WindowChromeRequest::Custom) {
+                    desired = WindowChromeMode::Custom;
+                } else if (request == UIElement::WindowChromeRequest::Layered) {
+                    desired = WindowChromeMode::Layered;
+                }
+                if (desired != m_windowChrome.Mode()) {
+                    m_windowChrome.SetMode(desired);
+                    m_windowChrome.ApplyWindowStyle(m_hwnd);
+                    if (m_windowChrome.IsCustom()) {
+                        m_windowChrome.InitializeDwm(m_hwnd);
+                    }
+                    if (m_hwnd) {
+                        RECT rc{};
+                        GetClientRect(m_hwnd, &rc);
+                        m_viewportWidth = static_cast<float>(std::max<LONG>(0, rc.right - rc.left));
+                        m_viewportHeight = static_cast<float>(std::max<LONG>(0, rc.bottom - rc.top));
+                        m_uiContext.viewportWidth = m_viewportWidth;
+                        m_uiContext.viewportHeight = m_viewportHeight;
+                    }
+                    if (m_renderer) {
+                        m_renderer->SetPresentMode(
+                            m_windowChrome.IsLayered() ? PresentMode::Layered : PresentMode::Hwnd);
+                        m_renderer->Resize(
+                            static_cast<UINT>(std::max(1.0f, m_viewportWidth)),
+                            static_cast<UINT>(std::max(1.0f, m_viewportHeight)));
+                    }
+                }
+            }
         }
-        WindowChromeMode desired = WindowChromeMode::System;
-        if (request == UIElement::WindowChromeRequest::Custom) {
-            desired = WindowChromeMode::Custom;
-        } else if (request == UIElement::WindowChromeRequest::Layered) {
-            desired = WindowChromeMode::Layered;
-        }
-        if (desired == m_windowChrome.Mode()) {
-            return;
-        }
-        m_windowChrome.SetMode(desired);
-        m_windowChrome.ApplyWindowStyle(m_hwnd);
-        if (m_windowChrome.IsCustom()) {
-            m_windowChrome.InitializeDwm(m_hwnd);
-        }
-        if (m_hwnd) {
-            RECT rc{};
-            GetClientRect(m_hwnd, &rc);
-            m_viewportWidth = static_cast<float>(std::max<LONG>(0, rc.right - rc.left));
-            m_viewportHeight = static_cast<float>(std::max<LONG>(0, rc.bottom - rc.top));
-            m_uiContext.viewportWidth = m_viewportWidth;
-            m_uiContext.viewportHeight = m_viewportHeight;
-        }
-        if (m_renderer) {
-            m_renderer->SetPresentMode(
-                m_windowChrome.IsLayered() ? PresentMode::Layered : PresentMode::Hwnd);
-            // Force surface recreate with the new present mode.
-            m_renderer->Resize(
-                static_cast<UINT>(std::max(1.0f, m_viewportWidth)),
-                static_cast<UINT>(std::max(1.0f, m_viewportHeight)));
+
+        const auto backdropReq = m_root->GetWindowBackdropRequest();
+        if (backdropReq != UIElement::WindowBackdropRequest::Unspecified) {
+            const WindowBackdropMode desiredBackdrop =
+                (backdropReq == UIElement::WindowBackdropRequest::Acrylic)
+                    ? WindowBackdropMode::Acrylic
+                    : WindowBackdropMode::None;
+            if (desiredBackdrop != m_windowChrome.BackdropMode()) {
+                m_windowChrome.SetBackdropMode(desiredBackdrop);
+                m_windowChrome.ApplyBackdrop(m_hwnd);
+                if (m_hwnd) {
+                    InvalidateRect(m_hwnd, nullptr, FALSE);
+                }
+            }
         }
     }
 
@@ -2315,8 +2330,12 @@ private:
                 m_frameProfiler.SetDirtyInfo(0, 100.0);
             }
 
-            // Layered present clears to transparent so desktop shows in empty regions.
-            const Color clearColor = m_windowChrome.IsLayered()
+            // Layered present and OS acrylic backdrop clear to transparent so desktop composites cleanly.
+            const bool transparentClear = m_windowChrome.IsLayered() || m_windowChrome.HasAcrylicBackdrop();
+            if (transparentClear) {
+                m_renderer->ClearDirtyRect();
+            }
+            const Color clearColor = transparentClear
                 ? Color{0.0f, 0.0f, 0.0f, 0.0f}
                 : ColorFromHex(0x101010);
             m_renderer->BeginFrame(clearColor);

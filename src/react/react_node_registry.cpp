@@ -1,6 +1,7 @@
 #include "react_node_registry.h"
 
 #include "frame_profiler.h"
+#include "json_parser.h"
 #include "layout_parser.h"
 #include "resource_provider.h"
 #include "style_catalog.h"
@@ -227,6 +228,12 @@ void ReactNodeRegistry::CreateNode(uint32_t nodeId, NodeTypeId typeId) {
             break;
         case NodeTypeId::Image:
             el = std::make_unique<Image>(L"");
+            break;
+        case NodeTypeId::Chart:
+            el = std::make_unique<Chart>();
+            break;
+        case NodeTypeId::SparklineChart:
+            el = std::make_unique<SparklineChart>();
             break;
         default:
             return;
@@ -696,6 +703,14 @@ void ReactNodeRegistry::ApplyProp(
             else el->SetWindowChromeRequest(UIElement::WindowChromeRequest::Unspecified);
             return;
         }
+        case PropId::WindowBackdrop: {
+            const std::string v = ToLowerAscii(op.strVal);
+            if (v == "acrylic") el->SetWindowBackdropRequest(UIElement::WindowBackdropRequest::Acrylic);
+            else if (v == "none") el->SetWindowBackdropRequest(UIElement::WindowBackdropRequest::None);
+            else el->SetWindowBackdropRequest(UIElement::WindowBackdropRequest::Unspecified);
+            touchLayout();
+            return;
+        }
         default:
             break;
     }
@@ -788,6 +803,14 @@ void ReactNodeRegistry::ApplyProp(
                 case PropId::GradientAngle:
                     p->gradient.enabled = true;
                     p->gradient.angleDegrees = static_cast<float>(op.numVal);
+                    touchPaint();
+                    break;
+                case PropId::BackdropBlur:
+                    p->backdropBlur = std::max(0.0f, static_cast<float>(op.numVal));
+                    touchPaint();
+                    break;
+                case PropId::BackgroundImage:
+                    p->backgroundImage = op.strVal;
                     touchPaint();
                     break;
                 default:
@@ -1712,6 +1735,181 @@ void ReactNodeRegistry::ApplyProp(
                     touchPaint();
                     break;
                 }
+                default:
+                    break;
+            }
+            break;
+        }
+        case NodeTypeId::Chart: {
+            auto* chart = static_cast<Chart*>(el);
+            switch (prop) {
+                case PropId::ChartDataJson: {
+                    const JsonValue cfg = JsonParser::Parse(op.strVal);
+                    if (cfg.IsObject()) {
+                        if (cfg["background"].IsString()) chart->background = LayoutParser::ColorFromString(cfg["background"].stringValue);
+                        if (cfg["borderColor"].IsString()) chart->borderColor = LayoutParser::ColorFromString(cfg["borderColor"].stringValue);
+                        if (cfg["gridColor"].IsString()) chart->gridColor = LayoutParser::ColorFromString(cfg["gridColor"].stringValue);
+                        if (cfg["axisColor"].IsString()) chart->axisColor = LayoutParser::ColorFromString(cfg["axisColor"].stringValue);
+                        if (cfg["textColor"].IsString()) chart->textColor = LayoutParser::ColorFromString(cfg["textColor"].stringValue);
+                        if (cfg["tooltipBackground"].IsString()) chart->tooltipBackground = LayoutParser::ColorFromString(cfg["tooltipBackground"].stringValue);
+                        if (cfg["cornerRadius"].IsNumber()) chart->cornerRadius = static_cast<float>(cfg["cornerRadius"].numberValue);
+                        if (cfg["strokeWidth"].IsNumber()) chart->strokeWidth = static_cast<float>(cfg["strokeWidth"].numberValue);
+                        if (cfg["fontSize"].IsNumber()) chart->fontSize = static_cast<float>(cfg["fontSize"].numberValue);
+                        if (cfg["showLegend"].IsBool()) chart->showLegend = cfg["showLegend"].boolValue;
+                        if (cfg["showGrid"].IsBool()) chart->showGrid = cfg["showGrid"].boolValue;
+                        if (cfg["showTooltip"].IsBool()) chart->showTooltip = cfg["showTooltip"].boolValue;
+                        if (cfg["smooth"].IsBool()) chart->smooth = cfg["smooth"].boolValue;
+                        if (cfg["dashedGrid"].IsBool()) chart->dashedGrid = cfg["dashedGrid"].boolValue;
+                        if (cfg["showAxes"].IsBool()) chart->showAxes = cfg["showAxes"].boolValue;
+                        if (cfg["innerRadiusRatio"].IsNumber()) chart->innerRadiusRatio = static_cast<float>(cfg["innerRadiusRatio"].numberValue);
+                        if (cfg["centerTitle"].IsString()) chart->centerTitle = LayoutParser::Utf8ToUtf16(cfg["centerTitle"].stringValue);
+                        if (cfg["centerValue"].IsString()) chart->centerValue = LayoutParser::Utf8ToUtf16(cfg["centerValue"].stringValue);
+                        if (cfg["yMin"].IsNumber() && cfg["yMax"].IsNumber()) {
+                            chart->SetYRange(static_cast<float>(cfg["yMin"].numberValue), static_cast<float>(cfg["yMax"].numberValue));
+                        } else {
+                            chart->ClearYRange();
+                        }
+                        if (cfg["categories"].IsArray()) {
+                            std::vector<std::wstring> cats;
+                            cats.reserve(cfg["categories"].arrayValue.size());
+                            for (const auto& item : cfg["categories"].arrayValue) {
+                                cats.push_back(item.IsString() ? LayoutParser::Utf8ToUtf16(item.stringValue) : L"");
+                            }
+                            chart->SetCategories(std::move(cats));
+                        }
+                        // Rebuild series list cleanly
+                        const size_t oldCount = chart->SeriesCount();
+                        for (size_t si = 0; si < oldCount; ++si) {
+                            chart->SetSeriesVisible(si, false);
+                        }
+                        // Chart exposes AddSeries; replace via fresh Chart state if series array supplied
+                        if (cfg["series"].IsArray()) {
+                            std::vector<ChartSeries> parsedSeries;
+                            for (const auto& sNode : cfg["series"].arrayValue) {
+                                if (!sNode.IsObject()) continue;
+                                ChartSeries cs;
+                                if (sNode["name"].IsString()) cs.name = LayoutParser::Utf8ToUtf16(sNode["name"].stringValue);
+                                if (sNode["type"].IsString()) {
+                                    const std::string t = ToLowerAscii(sNode["type"].stringValue);
+                                    if (t == "bar") cs.type = ChartSeries::Type::Bar;
+                                    else if (t == "area") cs.type = ChartSeries::Type::Area;
+                                    else if (t == "pie") cs.type = ChartSeries::Type::Pie;
+                                    else if (t == "donut" || t == "doughnut") cs.type = ChartSeries::Type::Donut;
+                                    else if (t == "radar") cs.type = ChartSeries::Type::Radar;
+                                    else cs.type = ChartSeries::Type::Line;
+                                }
+                                if (sNode["color"].IsString()) {
+                                    cs.color = LayoutParser::ColorFromString(sNode["color"].stringValue);
+                                    cs.hasColor = true;
+                                }
+                                if (sNode["smooth"].IsBool()) cs.smooth = sNode["smooth"].boolValue;
+                                if (sNode["areaGradient"].IsBool()) cs.areaGradient = sNode["areaGradient"].boolValue;
+                                if (sNode["barRadius"].IsNumber()) cs.barRadius = static_cast<float>(sNode["barRadius"].numberValue);
+                                if (sNode["showPoints"].IsBool()) cs.showPoints = sNode["showPoints"].boolValue;
+                                if (sNode["values"].IsArray()) {
+                                    for (const auto& vNode : sNode["values"].arrayValue) {
+                                        if (vNode.IsNumber()) cs.values.push_back(static_cast<float>(vNode.numberValue));
+                                    }
+                                }
+                                if (sNode["sliceColors"].IsArray()) {
+                                    for (const auto& cNode : sNode["sliceColors"].arrayValue) {
+                                        if (cNode.IsString()) cs.sliceColors.push_back(LayoutParser::ColorFromString(cNode.stringValue));
+                                    }
+                                }
+                                parsedSeries.push_back(std::move(cs));
+                            }
+                            // Replace m_series via clear helper or direct AddSeries when empty; add helper ClearSeries() on Chart
+                            chart->ClearSeries();
+                            for (auto& cs : parsedSeries) {
+                                chart->AddSeries(std::move(cs));
+                            }
+                        }
+                    }
+                    touchPaint();
+                    break;
+                }
+                case PropId::Background:
+                    chart->background = ResolveColorOp(op, theme);
+                    touchPaint();
+                    break;
+                case PropId::BorderColor:
+                    chart->borderColor = ResolveColorOp(op, theme);
+                    touchPaint();
+                    break;
+                case PropId::TextColor:
+                    chart->textColor = ResolveColorOp(op, theme);
+                    touchPaint();
+                    break;
+                case PropId::CornerRadius:
+                    chart->cornerRadius = static_cast<float>(op.numVal);
+                    touchPaint();
+                    break;
+                case PropId::StrokeWidth:
+                    chart->strokeWidth = static_cast<float>(op.numVal);
+                    touchPaint();
+                    break;
+                case PropId::FontSize:
+                    chart->fontSize = static_cast<float>(op.numVal);
+                    touchPaint();
+                    break;
+                default:
+                    break;
+            }
+            break;
+        }
+        case NodeTypeId::SparklineChart: {
+            auto* sp = static_cast<SparklineChart*>(el);
+            switch (prop) {
+                case PropId::SparklineValuesJson: {
+                    const JsonValue arr = JsonParser::Parse(op.strVal);
+                    if (arr.IsArray()) {
+                        std::vector<float> pts;
+                        pts.reserve(arr.arrayValue.size());
+                        for (const auto& v : arr.arrayValue) {
+                            if (v.IsNumber()) pts.push_back(static_cast<float>(v.numberValue));
+                        }
+                        sp->SetPoints(std::move(pts));
+                        touchPaint();
+                    }
+                    break;
+                }
+                case PropId::Background:
+                    sp->background = ResolveColorOp(op, theme);
+                    touchPaint();
+                    break;
+                case PropId::BorderColor:
+                    sp->borderColor = ResolveColorOp(op, theme);
+                    touchPaint();
+                    break;
+                case PropId::LineColor:
+                case PropId::Color:
+                    sp->lineColor = ResolveColorOp(op, theme);
+                    touchPaint();
+                    break;
+                case PropId::TrackColor:
+                    sp->baselineColor = ResolveColorOp(op, theme);
+                    touchPaint();
+                    break;
+                case PropId::CornerRadius:
+                    sp->cornerRadius = static_cast<float>(op.numVal);
+                    touchPaint();
+                    break;
+                case PropId::StrokeWidth:
+                    sp->strokeWidth = static_cast<float>(op.numVal);
+                    touchPaint();
+                    break;
+                case PropId::Smooth:
+                    sp->smooth = op.boolVal;
+                    touchPaint();
+                    break;
+                case PropId::AreaFill:
+                    sp->areaFill = op.boolVal;
+                    touchPaint();
+                    break;
+                case PropId::ShowBaseline:
+                    sp->showBaseline = op.boolVal;
+                    touchPaint();
+                    break;
                 default:
                     break;
             }

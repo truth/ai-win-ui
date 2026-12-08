@@ -126,6 +126,7 @@ const PROP_META: Record<string, PropMeta> = {
   styleRef: { id: Prop.StyleRef, kind: PropKind.Str },
   hitTest: { id: Prop.HitTestRole, kind: PropKind.Str },
   windowChrome: { id: Prop.WindowChrome, kind: PropKind.Str },
+  windowBackdrop: { id: Prop.WindowBackdrop, kind: PropKind.Str, layout: true },
 
   direction: { id: Prop.Direction, kind: PropKind.Str, layout: true },
   alignItems: { id: Prop.AlignItems, kind: PropKind.Str, layout: true },
@@ -143,6 +144,8 @@ const PROP_META: Record<string, PropMeta> = {
   gradientStart: { id: Prop.GradientStart, kind: PropKind.Color },
   gradientEnd: { id: Prop.GradientEnd, kind: PropKind.Color },
   gradientAngle: { id: Prop.GradientAngle, kind: PropKind.Num },
+  backdropBlur: { id: Prop.BackdropBlur, kind: PropKind.Num },
+  backgroundImage: { id: Prop.BackgroundImage, kind: PropKind.Str },
 
   text: { id: Prop.Text, kind: PropKind.Str, seqControlled: true },
   fontSize: { id: Prop.FontSize, kind: PropKind.Num, layout: true },
@@ -229,6 +232,13 @@ const PROP_META: Record<string, PropMeta> = {
   src: { id: Prop.Src, kind: PropKind.Str },
   source: { id: Prop.Src, kind: PropKind.Str },
   stretch: { id: Prop.Variant, kind: PropKind.Str },
+
+  chartDataJson: { id: Prop.ChartDataJson, kind: PropKind.Str },
+  sparklineValuesJson: { id: Prop.SparklineValuesJson, kind: PropKind.Str },
+  smooth: { id: Prop.Smooth, kind: PropKind.Bool },
+  areaFill: { id: Prop.AreaFill, kind: PropKind.Bool },
+  showBaseline: { id: Prop.ShowBaseline, kind: PropKind.Bool },
+  baselineColor: { id: Prop.TrackColor, kind: PropKind.Color },
 };
 
 const TEXT_CHILDREN_TYPES = new Set<NodeType>([

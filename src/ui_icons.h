@@ -276,6 +276,24 @@ public:
         if (iconName == "sidebar") {
             return "M3 4h18v16H3z M9 4v16";
         }
+        if (iconName == "bar-chart") {
+            return "M12 20V10 M18 20V4 M6 20v-4";
+        }
+        if (iconName == "shopping-bag") {
+            return "M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z M3 6h18 M16 10a4 4 0 0 1-8 0";
+        }
+        if (iconName == "megaphone") {
+            return "M3 11v2a1 1 0 0 0 1 1h2l5 4V6L6 10H4a1 1 0 0 0-1 1z M15 8.83a5 5 0 0 1 0 6.34 M18 6a9 9 0 0 1 0 12";
+        }
+        if (iconName == "layers") {
+            return "M12 2L2 7l10 5 10-5-10-5z M2 17l10 5 10-5 M2 12l10 5 10-5";
+        }
+        if (iconName == "trending-down") {
+            return "M23 18l-9.5-9.5-5 5L1 6 M17 18h6v-6";
+        }
+        if (iconName == "sparkles") {
+            return "M12 3l1.5 4.5L18 9l-4.5 1.5L12 15l-1.5-4.5L6 9l4.5-1.5z M19 16l.75 2.25L22 19l-2.25.75L19 22l-.75-2.25L16 19l2.25-.75z";
+        }
         // Fallback: circle
         return "M12 4a8 8 0 1 0 0 16 8 8 0 1 0 0-16z";
     }

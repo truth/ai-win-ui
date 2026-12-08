@@ -28,6 +28,8 @@ enum class NodeTypeId : uint16_t {
     FinancialChart = 19,
     CircularProgress = 20,
     Image = 21,
+    Chart = 22,
+    SparklineChart = 23,
 };
 
 enum class PropId : uint16_t {
@@ -50,6 +52,7 @@ enum class PropId : uint16_t {
     StyleRef = 16,
     HitTestRole = 17,
     WindowChrome = 18,
+    WindowBackdrop = 19,
 
     // Panel / Container visual & flex
     Direction = 20,
@@ -68,6 +71,8 @@ enum class PropId : uint16_t {
     GradientStart = 33,
     GradientEnd = 34,
     GradientAngle = 35,
+    BackdropBlur = 36,
+    BackgroundImage = 37,
 
     // Text / Input / Common Widget props
     Text = 40,
@@ -159,6 +164,13 @@ enum class PropId : uint16_t {
 
     // Image / Media
     Src = 150,
+
+    // Generic Chart & SparklineChart
+    ChartDataJson = 155,
+    SparklineValuesJson = 156,
+    Smooth = 157,
+    AreaFill = 158,
+    ShowBaseline = 159,
 };
 
 enum class EventTypeId : uint8_t {
