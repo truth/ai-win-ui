@@ -189,7 +189,7 @@ public:
 
         canvas->resetMatrix();
         canvas->restoreToCount(1);
-        if (HasDirtyRect() && m_presentMode == PresentMode::Hwnd && !m_surfaceNeedsFullPaint) {
+        if (HasDirtyRect() && !m_surfaceNeedsFullPaint) {
             const auto& dirtyRects = GetDirtyRects();
             canvas->save();
             if (dirtyRects.size() <= 1) {
@@ -508,7 +508,13 @@ public:
         }
         srcImg.reset();
 
-        sk_sp<SkImage> smallSnap = m_backdropScratch->makeImageSnapshot(smallIRect);
+        SkPixmap scratchFull;
+        SkPixmap scratchSub;
+        if (!m_backdropScratch->peekPixels(&scratchFull) ||
+            !scratchFull.extractSubset(&scratchSub, smallIRect)) {
+            return;
+        }
+        sk_sp<SkImage> smallSnap = SkImages::RasterFromPixmap(scratchSub, nullptr, nullptr);
         if (!smallSnap) {
             return;
         }
@@ -534,8 +540,15 @@ public:
                 &blurPaint);
             bc->restore();
         }
+        smallSnap.reset();
 
-        sk_sp<SkImage> blurredSnap = m_backdropBlurred->makeImageSnapshot(smallIRect);
+        SkPixmap blurredFull;
+        SkPixmap blurredSub;
+        if (!m_backdropBlurred->peekPixels(&blurredFull) ||
+            !blurredFull.extractSubset(&blurredSub, smallIRect)) {
+            return;
+        }
+        sk_sp<SkImage> blurredSnap = SkImages::RasterFromPixmap(blurredSub, nullptr, nullptr);
         if (!blurredSnap) {
             return;
         }
@@ -1495,7 +1508,7 @@ private:
     TextBlobCacheKey m_blobLookupKey;
     std::unordered_map<FontMetricsCacheKey, CachedFontMetrics, FontMetricsCacheKeyHash> m_fontMetricsCache;
     std::unordered_map<uint64_t, sk_sp<SkPathEffect>> m_dashEffectCache;
-    SkSamplingOptions m_bitmapSampling{SkFilterMode::kLinear, SkMipmapMode::kLinear};
+    SkSamplingOptions m_bitmapSampling{SkFilterMode::kLinear, SkMipmapMode::kNone};
     struct SvgCacheEntry {
         std::string key;
         SvgHandle handle;

@@ -2,11 +2,18 @@ import { createElement, windowAction } from "../../../runtime/index.ts";
 import { Panel, Label, Icon, TextInput, Image } from "../../../runtime/index.ts";
 import { NexoraGlassTheme, GlassMode } from "../theme.ts";
 
+export interface HeaderBreadcrumb {
+  parentLabel: string;
+  currentLabel: string;
+  onBack: () => void;
+}
+
 export interface GlassHeaderProps {
   theme: NexoraGlassTheme;
   glassMode: GlassMode;
   pageTitle: string;
   subtitle: string;
+  breadcrumb?: HeaderBreadcrumb;
   searchText: string;
   onSearchChange: (val: string) => void;
   onToggleGlassMode: () => void;
@@ -18,6 +25,7 @@ export function GlassHeader({
   glassMode,
   pageTitle,
   subtitle,
+  breadcrumb,
   searchText,
   onSearchChange,
   onToggleGlassMode,
@@ -26,28 +34,67 @@ export function GlassHeader({
   return (
     <Panel
       direction="row"
-      height={52}
+      height={breadcrumb ? 42 : 52}
       padding={{ left: 2, top: 0, right: 2, bottom: 0 }}
       spacing={10}
       alignItems="center"
       justifyContent="space-between"
       hitTest="caption"
     >
-      {/* Left: Page Title & Welcome */}
-      <Panel
-        direction="column"
-        width={256}
-        minWidth={256}
-        flexShrink={0}
-        height={48}
-        padding={0}
-        spacing={2}
-        justifyContent="center"
-        hitTest="caption"
-      >
-        <Label text={pageTitle} fontSize={19} bold={true} color={theme.titleText} />
-        <Label text={subtitle} fontSize={10.5} color={theme.mutedText} />
-      </Panel>
+      {/* Left: Breadcrumb OR Page Title & Welcome */}
+      {breadcrumb ? (
+        <Panel
+          direction="row"
+          width={256}
+          minWidth={256}
+          flexShrink={0}
+          height={36}
+          padding={0}
+          spacing={10}
+          alignItems="center"
+          hitTest="caption"
+        >
+          <Panel
+            direction="row"
+            width={66}
+            minWidth={66}
+            height={28}
+            background={theme.pillBg}
+            borderColor={theme.pillBorder}
+            border={{ left: 1, top: 1, right: 1, bottom: 1 }}
+            cornerRadius={14}
+            padding={{ left: 10, top: 0, right: 10, bottom: 0 }}
+            spacing={4}
+            alignItems="center"
+            justifyContent="center"
+            hitTest="client"
+            onClick={breadcrumb.onBack}
+          >
+            <Icon name="arrow-left" size={11} color={theme.brandBlue} strokeWidth={2.0} />
+            <Label text="返回" fontSize={10.5} bold={true} color={theme.brandBlue} verticalAlign="center" />
+          </Panel>
+          <Panel direction="row" padding={0} spacing={5} alignItems="center" hitTest="caption">
+            <Label text={breadcrumb.parentLabel} fontSize={11} color={theme.mutedText} verticalAlign="center" />
+            <Label text="/" fontSize={11} color={theme.subtleText} verticalAlign="center" />
+            <Label text={breadcrumb.currentLabel} fontSize={11} bold={true} color={theme.bodyText} verticalAlign="center" />
+          </Panel>
+        </Panel>
+      ) : (
+        <Panel
+          direction="column"
+          width={256}
+          minWidth={256}
+          flexShrink={0}
+          height={48}
+          padding={0}
+          spacing={2}
+          justifyContent="center"
+          hitTest="caption"
+        >
+          <Label text={pageTitle} fontSize={19} bold={true} color={theme.titleText} />
+          <Label text={subtitle} fontSize={10.5} color={theme.mutedText} />
+        </Panel>
+      )}
 
       {/* Center Flexible Drag Space + Frosted Search Pill */}
       <Panel

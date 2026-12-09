@@ -1301,6 +1301,97 @@
       values: [94, 84, 90, 76, 85]
     }
   };
+  var DEFAULT_ORDER_DETAIL = {
+    orderNo: "#ORD20240707001",
+    statusBadge: "已付款",
+    statusType: "已支付",
+    steps: [
+      { label: "提交订单", time: "2024-07-07 14:23", icon: "clipboard", state: "done" },
+      { label: "付款成功", time: "2024-07-07 14:28", icon: "credit-card", state: "active" },
+      { label: "商品发货", time: "待更新", icon: "truck", state: "pending" },
+      { label: "确认收货", time: "待更新", icon: "mail", state: "pending" }
+    ],
+    items: [
+      {
+        id: "item-1",
+        name: "营收趋势",
+        spec: "趋势分析 · 高级版",
+        unitPrice: "2,680.00",
+        qty: 1,
+        subtotal: "2,680.00",
+        previewType: "sparkline"
+      },
+      {
+        id: "item-2",
+        name: "用户来源占比",
+        spec: "数据分析 · 团队版",
+        unitPrice: "1,299.00",
+        qty: 1,
+        subtotal: "1,299.00",
+        previewType: "donut"
+      }
+    ],
+    goodsTotal: "3,979.00",
+    shippingFee: "0.00",
+    discount: "- 200.00",
+    paidAmount: "3,779.00",
+    recipient: "张三",
+    phone: "138 0000 0000",
+    isDefaultAddress: true,
+    addressLine1: "浙江省杭州市西湖区文三路 100 号",
+    addressLine2: "未来科技城 A 座 1203 室",
+    logisticsHint: "暂无物流信息",
+    logisticsEvents: [
+      { status: "已下单", time: "2024-07-07 14:23", desc: "订单已提交", done: true },
+      { status: "已付款", time: "2024-07-07 14:28", desc: "支付成功", done: true },
+      { status: "待发货", time: "--", desc: "等待商家发货", done: false }
+    ],
+    payMethod: "支付宝",
+    payTime: "2024-07-07 14:28",
+    payAmountText: "3,779.00 元",
+    tradeNo: "20240707142800123456",
+    payBannerText: "订单已付款，等待发货"
+  };
+  function getOrderDetail(orderId) {
+    const found = RECENT_ORDERS.find((o) => o.id === orderId);
+    if (!found || found.id === "#ORD20240407001") {
+      return DEFAULT_ORDER_DETAIL;
+    }
+    const numericAmount = found.amount.replace(/[^\d.,]/g, "") + ".00";
+    const isShipped = found.status === "已发货";
+    const isPending = found.status === "待发货";
+    return {
+      ...DEFAULT_ORDER_DETAIL,
+      orderNo: found.id,
+      statusBadge: found.status,
+      statusType: found.status,
+      recipient: found.customer,
+      items: [
+        {
+          id: `${found.id}-1`,
+          name: found.product,
+          spec: `${found.channel} · 标准版`,
+          unitPrice: numericAmount,
+          qty: 1,
+          subtotal: numericAmount,
+          previewType: "sparkline"
+        }
+      ],
+      goodsTotal: numericAmount,
+      discount: "0.00",
+      paidAmount: numericAmount,
+      payAmountText: `${numericAmount} 元`,
+      payTime: found.time,
+      logisticsHint: isShipped ? "顺丰速运 · SF14820931" : "暂无物流信息",
+      payBannerText: isShipped ? "商品已发出，运输中" : isPending ? "订单已确认，等待仓库出库" : "订单已付款，等待发货",
+      steps: [
+        { label: "提交订单", time: found.time, icon: "clipboard", state: "done" },
+        { label: "付款成功", time: found.time, icon: "credit-card", state: isShipped ? "done" : "active" },
+        { label: "商品发货", time: isShipped ? found.time : "待更新", icon: "truck", state: isShipped ? "active" : "pending" },
+        { label: "确认收货", time: "待更新", icon: "mail", state: "pending" }
+      ]
+    };
+  }
 
   // react/demos/nexora_glass_dashboard/components/GlassSidebar.tsx
   function GlassSidebar({
@@ -1444,6 +1535,7 @@
     glassMode,
     pageTitle,
     subtitle,
+    breadcrumb,
     searchText,
     onSearchChange,
     onToggleGlassMode,
@@ -1451,14 +1543,85 @@
   }) {
     return /* @__PURE__ */ jsxDEV(Panel, {
       direction: "row",
-      height: 52,
+      height: breadcrumb ? 42 : 52,
       padding: { left: 2, top: 0, right: 2, bottom: 0 },
       spacing: 10,
       alignItems: "center",
       justifyContent: "space-between",
       hitTest: "caption",
       children: [
-        /* @__PURE__ */ jsxDEV(Panel, {
+        breadcrumb ? /* @__PURE__ */ jsxDEV(Panel, {
+          direction: "row",
+          width: 256,
+          minWidth: 256,
+          flexShrink: 0,
+          height: 36,
+          padding: 0,
+          spacing: 10,
+          alignItems: "center",
+          hitTest: "caption",
+          children: [
+            /* @__PURE__ */ jsxDEV(Panel, {
+              direction: "row",
+              width: 66,
+              minWidth: 66,
+              height: 28,
+              background: theme.pillBg,
+              borderColor: theme.pillBorder,
+              border: { left: 1, top: 1, right: 1, bottom: 1 },
+              cornerRadius: 14,
+              padding: { left: 10, top: 0, right: 10, bottom: 0 },
+              spacing: 4,
+              alignItems: "center",
+              justifyContent: "center",
+              hitTest: "client",
+              onClick: breadcrumb.onBack,
+              children: [
+                /* @__PURE__ */ jsxDEV(Icon, {
+                  name: "arrow-left",
+                  size: 11,
+                  color: theme.brandBlue,
+                  strokeWidth: 2
+                }, undefined, false, undefined, this),
+                /* @__PURE__ */ jsxDEV(Label, {
+                  text: "返回",
+                  fontSize: 10.5,
+                  bold: true,
+                  color: theme.brandBlue,
+                  verticalAlign: "center"
+                }, undefined, false, undefined, this)
+              ]
+            }, undefined, true, undefined, this),
+            /* @__PURE__ */ jsxDEV(Panel, {
+              direction: "row",
+              padding: 0,
+              spacing: 5,
+              alignItems: "center",
+              hitTest: "caption",
+              children: [
+                /* @__PURE__ */ jsxDEV(Label, {
+                  text: breadcrumb.parentLabel,
+                  fontSize: 11,
+                  color: theme.mutedText,
+                  verticalAlign: "center"
+                }, undefined, false, undefined, this),
+                /* @__PURE__ */ jsxDEV(Label, {
+                  text: "/",
+                  fontSize: 11,
+                  color: theme.subtleText,
+                  verticalAlign: "center"
+                }, undefined, false, undefined, this),
+                /* @__PURE__ */ jsxDEV(Label, {
+                  text: breadcrumb.currentLabel,
+                  fontSize: 11,
+                  bold: true,
+                  color: theme.bodyText,
+                  verticalAlign: "center"
+                }, undefined, false, undefined, this)
+              ]
+            }, undefined, true, undefined, this)
+          ]
+        }, undefined, true, undefined, this) : /* @__PURE__ */ jsxDEV(Panel, {
           direction: "column",
           width: 256,
           minWidth: 256,
@@ -2731,11 +2894,964 @@
     }, undefined, true, undefined, this);
   }
 
+  // react/demos/nexora_glass_dashboard/components/OrderDetailView.tsx
+  function OrderDetailView({
+    theme,
+    detail,
+    onActionToast
+  }) {
+    const donutSlices = USER_SOURCE_DATA.thisMonth.slices;
+    return /* @__PURE__ */ jsxDEV(Panel, {
+      direction: "column",
+      flexGrow: 1,
+      flexBasis: 0,
+      padding: 0,
+      spacing: 10,
+      alignItems: "stretch",
+      children: [
+        /* @__PURE__ */ jsxDEV(Panel, {
+          direction: "row",
+          height: 42,
+          padding: { left: 2, top: 0, right: 2, bottom: 0 },
+          alignItems: "center",
+          justifyContent: "space-between",
+          children: [
+            /* @__PURE__ */ jsxDEV(Panel, {
+              direction: "column",
+              padding: 0,
+              spacing: 2,
+              children: [
+                /* @__PURE__ */ jsxDEV(Label, {
+                  text: "订单详情",
+                  fontSize: 19,
+                  bold: true,
+                  color: theme.titleText
+                }, undefined, false, undefined, this),
+                /* @__PURE__ */ jsxDEV(Label, {
+                  text: "查看订单的详细信息",
+                  fontSize: 10,
+                  color: theme.mutedText
+                }, undefined, false, undefined, this)
+              ]
+            }, undefined, true, undefined, this),
+            /* @__PURE__ */ jsxDEV(Panel, {
+              direction: "row",
+              width: 264,
+              minWidth: 264,
+              flexShrink: 0,
+              padding: 0,
+              spacing: 8,
+              alignItems: "center",
+              justifyContent: "end",
+              children: [
+                /* @__PURE__ */ jsxDEV(Label, {
+                  text: `订单号 ${detail.orderNo}`,
+                  width: 196,
+                  minWidth: 196,
+                  fontSize: 10.5,
+                  bold: true,
+                  color: theme.bodyText,
+                  horizontalAlign: "end",
+                  verticalAlign: "center"
+                }, undefined, false, undefined, this),
+                /* @__PURE__ */ jsxDEV(Badge, {
+                  text: detail.statusBadge,
+                  fontSize: 9.5,
+                  cornerRadius: 10,
+                  background: "#DCFCE7E6",
+                  color: "#15803D",
+                  borderColor: "#BBF7D0"
+                }, undefined, false, undefined, this)
+              ]
+            }, undefined, true, undefined, this)
+          ]
+        }, undefined, true, undefined, this),
+        /* @__PURE__ */ jsxDEV(Panel, {
+          direction: "row",
+          flexGrow: 1,
+          flexBasis: 0,
+          padding: 0,
+          spacing: 12,
+          alignItems: "stretch",
+          children: [
+            /* @__PURE__ */ jsxDEV(Panel, {
+              direction: "column",
+              flexGrow: 1,
+              flexBasis: 0,
+              padding: 0,
+              spacing: 10,
+              alignItems: "stretch",
+              children: [
+                /* @__PURE__ */ jsxDEV(Panel, {
+                  direction: "row",
+                  height: 78,
+                  minHeight: 78,
+                  padding: { left: 10, top: 4, right: 10, bottom: 2 },
+                  spacing: 0,
+                  alignItems: "center",
+                  children: detail.steps.map((step, idx) => {
+                    const isActive = step.state === "active";
+                    const isDone = step.state === "done";
+                    return /* @__PURE__ */ jsxDEV(Panel, {
+                      direction: "row",
+                      flexGrow: 1,
+                      flexBasis: 0,
+                      padding: 0,
+                      spacing: 0,
+                      alignItems: "center",
+                      children: [
+                        /* @__PURE__ */ jsxDEV(Panel, {
+                          direction: "column",
+                          width: 96,
+                          minWidth: 96,
+                          flexShrink: 0,
+                          padding: 0,
+                          spacing: 4,
+                          alignItems: "center",
+                          children: [
+                            /* @__PURE__ */ jsxDEV(Panel, {
+                              direction: "row",
+                              width: isActive ? 34 : 30,
+                              minWidth: isActive ? 34 : 30,
+                              height: isActive ? 34 : 30,
+                              cornerRadius: isActive ? 17 : 15,
+                              gradientStart: isActive ? "#38BDF8" : "#FFFFFFF2",
+                              gradientEnd: isActive ? "#4B7CF5" : "#E8F0FEF0",
+                              gradientAngle: 135,
+                              background: isActive ? undefined : isDone ? "#FFFFFFEE" : "#FFFFFFD8",
+                              borderColor: isActive ? "#FFFFFF" : "#FFFFFFF2",
+                              border: { left: 1, top: 1, right: 1, bottom: 1 },
+                              shadowBlur: isActive ? 14 : 0,
+                              shadowOffsetY: isActive ? 3 : 0,
+                              shadowColor: isActive ? "#4B7CF555" : "transparent",
+                              padding: 0,
+                              alignItems: "center",
+                              justifyContent: "center",
+                              children: /* @__PURE__ */ jsxDEV(Icon, {
+                                name: step.icon,
+                                size: 14,
+                                color: isActive ? "#FFFFFF" : isDone ? theme.brandBlue : theme.mutedText,
+                                strokeWidth: 1.9
+                              }, undefined, false, undefined, this)
+                            }, undefined, false, undefined, this),
+                            /* @__PURE__ */ jsxDEV(Label, {
+                              text: step.label,
+                              fontSize: 11,
+                              bold: isActive || isDone,
+                              color: isActive || isDone ? theme.titleText : theme.mutedText,
+                              horizontalAlign: "center"
+                            }, undefined, false, undefined, this),
+                            /* @__PURE__ */ jsxDEV(Label, {
+                              text: step.time,
+                              fontSize: 8.5,
+                              color: theme.subtleText,
+                              horizontalAlign: "center"
+                            }, undefined, false, undefined, this)
+                          ]
+                        }, undefined, true, undefined, this),
+                        idx < detail.steps.length - 1 ? /* @__PURE__ */ jsxDEV(Panel, {
+                          direction: "column",
+                          flexGrow: 1,
+                          flexBasis: 0,
+                          height: 34,
+                          padding: 0,
+                          justifyContent: "center",
+                          alignItems: "stretch",
+                          children: /* @__PURE__ */ jsxDEV(Panel, {
+                            height: 2.5,
+                            cornerRadius: 1.5,
+                            background: isDone ? "#60A5FACC" : "#CBD5E199",
+                            padding: 0
+                          }, undefined, false, undefined, this)
+                        }, undefined, false, undefined, this) : null
+                      ]
+                    }, step.label, true, undefined, this);
+                  })
+                }, undefined, false, undefined, this),
+                /* @__PURE__ */ jsxDEV(Panel, {
+                  direction: "column",
+                  flexGrow: 1,
+                  flexBasis: 0,
+                  background: theme.cardBg,
+                  backdropBlur: theme.cardBlur,
+                  borderColor: theme.cardBorder,
+                  border: { left: 1, top: 1, right: 1, bottom: 1 },
+                  cornerRadius: 16,
+                  shadowBlur: 12,
+                  shadowOffsetY: 4,
+                  shadowColor: theme.cardShadow,
+                  padding: { left: 16, top: 12, right: 16, bottom: 12 },
+                  spacing: 8,
+                  alignItems: "stretch",
+                  children: [
+                    /* @__PURE__ */ jsxDEV(Panel, {
+                      direction: "row",
+                      height: 24,
+                      padding: 0,
+                      alignItems: "center",
+                      justifyContent: "space-between",
+                      children: [
+                        /* @__PURE__ */ jsxDEV(Label, {
+                          text: "商品清单",
+                          fontSize: 14,
+                          bold: true,
+                          color: theme.titleText,
+                          verticalAlign: "center"
+                        }, undefined, false, undefined, this),
+                        /* @__PURE__ */ jsxDEV(Label, {
+                          text: `共 ${detail.items.length} 件商品`,
+                          fontSize: 10.5,
+                          color: theme.mutedText,
+                          verticalAlign: "center"
+                        }, undefined, false, undefined, this)
+                      ]
+                    }, undefined, true, undefined, this),
+                    /* @__PURE__ */ jsxDEV(Panel, {
+                      direction: "column",
+                      flexGrow: 1,
+                      flexBasis: 0,
+                      background: theme.cardInnerBg,
+                      borderColor: "#FFFFFFB8",
+                      border: { left: 1, top: 1, right: 1, bottom: 1 },
+                      cornerRadius: 12,
+                      padding: { left: 12, top: 8, right: 12, bottom: 8 },
+                      spacing: 6,
+                      alignItems: "stretch",
+                      children: [
+                        /* @__PURE__ */ jsxDEV(Panel, {
+                          direction: "row",
+                          height: 20,
+                          padding: 0,
+                          spacing: 8,
+                          alignItems: "center",
+                          children: [
+                            /* @__PURE__ */ jsxDEV(Label, {
+                              text: "商品图",
+                              width: 54,
+                              minWidth: 54,
+                              fontSize: 10,
+                              color: theme.mutedText,
+                              verticalAlign: "center"
+                            }, undefined, false, undefined, this),
+                            /* @__PURE__ */ jsxDEV(Label, {
+                              text: "名称规格",
+                              flexGrow: 1,
+                              flexBasis: 0,
+                              minWidth: 96,
+                              fontSize: 10,
+                              color: theme.mutedText,
+                              verticalAlign: "center"
+                            }, undefined, false, undefined, this),
+                            /* @__PURE__ */ jsxDEV(Label, {
+                              text: "单价 (元)",
+                              width: 72,
+                              minWidth: 72,
+                              fontSize: 10,
+                              color: theme.mutedText,
+                              horizontalAlign: "end",
+                              verticalAlign: "center"
+                            }, undefined, false, undefined, this),
+                            /* @__PURE__ */ jsxDEV(Label, {
+                              text: "数量",
+                              width: 40,
+                              minWidth: 40,
+                              fontSize: 10,
+                              color: theme.mutedText,
+                              horizontalAlign: "center",
+                              verticalAlign: "center"
+                            }, undefined, false, undefined, this),
+                            /* @__PURE__ */ jsxDEV(Label, {
+                              text: "小计 (元)",
+                              width: 76,
+                              minWidth: 76,
+                              fontSize: 10,
+                              color: theme.mutedText,
+                              horizontalAlign: "end",
+                              verticalAlign: "center"
+                            }, undefined, false, undefined, this)
+                          ]
+                        }, undefined, true, undefined, this),
+                        /* @__PURE__ */ jsxDEV(Panel, {
+                          height: 1,
+                          background: "#E2E8F0AA",
+                          padding: 0
+                        }, undefined, false, undefined, this),
+                        /* @__PURE__ */ jsxDEV(Panel, {
+                          direction: "column",
+                          flexGrow: 1,
+                          flexBasis: 0,
+                          padding: 0,
+                          spacing: 6,
+                          alignItems: "stretch",
+                          children: detail.items.map((item) => /* @__PURE__ */ jsxDEV(Panel, {
+                            direction: "row",
+                            height: 56,
+                            minHeight: 56,
+                            padding: { left: 4, top: 4, right: 4, bottom: 4 },
+                            spacing: 8,
+                            cornerRadius: 10,
+                            background: "#FFFFFF99",
+                            borderColor: "#FFFFFFD0",
+                            border: { left: 1, top: 1, right: 1, bottom: 1 },
+                            alignItems: "center",
+                            children: [
+                              /* @__PURE__ */ jsxDEV(Panel, {
+                                direction: "row",
+                                width: 50,
+                                minWidth: 50,
+                                height: 42,
+                                cornerRadius: 8,
+                                background: "#FFFFFFE6",
+                                borderColor: "#E2E8F0CC",
+                                border: { left: 1, top: 1, right: 1, bottom: 1 },
+                                padding: 3,
+                                alignItems: "center",
+                                justifyContent: "center",
+                                children: item.previewType === "sparkline" ? /* @__PURE__ */ jsxDEV(SparklineChart, {
+                                  width: 42,
+                                  height: 32,
+                                  points: [24, 42, 34, 58, 49, 76],
+                                  background: "transparent",
+                                  borderColor: "transparent",
+                                  lineColor: theme.brandBlue,
+                                  baselineColor: "transparent",
+                                  strokeWidth: 1.8,
+                                  smooth: true,
+                                  areaFill: true,
+                                  showBaseline: false
+                                }, undefined, false, undefined, this) : /* @__PURE__ */ jsxDEV(Chart, {
+                                  width: 40,
+                                  height: 34,
+                                  data: {
+                                    categories: donutSlices.map((s) => s.label),
+                                    background: "transparent",
+                                    borderColor: "transparent",
+                                    showLegend: false,
+                                    showTooltip: false,
+                                    showGrid: false,
+                                    innerRadiusRatio: 0.6,
+                                    series: [
+                                      {
+                                        name: "占比",
+                                        type: "donut",
+                                        values: donutSlices.map((s) => s.value),
+                                        sliceColors: donutSlices.map((s) => s.color)
+                                      }
+                                    ]
+                                  }
+                                }, undefined, false, undefined, this)
+                              }, undefined, false, undefined, this),
+                              /* @__PURE__ */ jsxDEV(Panel, {
+                                direction: "column",
+                                flexGrow: 1,
+                                flexBasis: 0,
+                                minWidth: 96,
+                                padding: 0,
+                                spacing: 2,
+                                justifyContent: "center",
+                                children: [
+                                  /* @__PURE__ */ jsxDEV(Label, {
+                                    text: item.name,
+                                    fontSize: 12,
+                                    bold: true,
+                                    color: theme.titleText
+                                  }, undefined, false, undefined, this),
+                                  /* @__PURE__ */ jsxDEV(Label, {
+                                    text: item.spec,
+                                    fontSize: 9.5,
+                                    color: theme.mutedText
+                                  }, undefined, false, undefined, this)
+                                ]
+                              }, undefined, true, undefined, this),
+                              /* @__PURE__ */ jsxDEV(Label, {
+                                text: item.unitPrice,
+                                width: 72,
+                                minWidth: 72,
+                                fontSize: 11,
+                                color: theme.bodyText,
+                                horizontalAlign: "end",
+                                verticalAlign: "center"
+                              }, undefined, false, undefined, this),
+                              /* @__PURE__ */ jsxDEV(Label, {
+                                text: String(item.qty),
+                                width: 40,
+                                minWidth: 40,
+                                fontSize: 11,
+                                color: theme.bodyText,
+                                horizontalAlign: "center",
+                                verticalAlign: "center"
+                              }, undefined, false, undefined, this),
+                              /* @__PURE__ */ jsxDEV(Label, {
+                                text: item.subtotal,
+                                width: 76,
+                                minWidth: 76,
+                                fontSize: 11,
+                                bold: true,
+                                color: theme.titleText,
+                                horizontalAlign: "end",
+                                verticalAlign: "center"
+                              }, undefined, false, undefined, this)
+                            ]
+                          }, item.id, true, undefined, this))
+                        }, undefined, false, undefined, this)
+                      ]
+                    }, undefined, true, undefined, this),
+                    /* @__PURE__ */ jsxDEV(Panel, {
+                      direction: "column",
+                      padding: 0,
+                      spacing: 5,
+                      alignItems: "stretch",
+                      children: [
+                        /* @__PURE__ */ jsxDEV(Panel, {
+                          direction: "row",
+                          height: 20,
+                          padding: { left: 6, top: 0, right: 6, bottom: 0 },
+                          alignItems: "center",
+                          justifyContent: "space-between",
+                          children: [
+                            /* @__PURE__ */ jsxDEV(Label, {
+                              text: "商品金额明细",
+                              fontSize: 10.5,
+                              color: theme.bodyText,
+                              verticalAlign: "center"
+                            }, undefined, false, undefined, this),
+                            /* @__PURE__ */ jsxDEV(Label, {
+                              text: detail.goodsTotal,
+                              fontSize: 11,
+                              bold: true,
+                              color: theme.titleText,
+                              verticalAlign: "center"
+                            }, undefined, false, undefined, this)
+                          ]
+                        }, undefined, true, undefined, this),
+                        /* @__PURE__ */ jsxDEV(Panel, {
+                          direction: "row",
+                          height: 20,
+                          padding: { left: 6, top: 0, right: 6, bottom: 0 },
+                          alignItems: "center",
+                          justifyContent: "space-between",
+                          children: [
+                            /* @__PURE__ */ jsxDEV(Label, {
+                              text: "运费",
+                              fontSize: 10.5,
+                              color: theme.mutedText,
+                              verticalAlign: "center"
+                            }, undefined, false, undefined, this),
+                            /* @__PURE__ */ jsxDEV(Label, {
+                              text: detail.shippingFee,
+                              fontSize: 11,
+                              color: theme.bodyText,
+                              verticalAlign: "center"
+                            }, undefined, false, undefined, this)
+                          ]
+                        }, undefined, true, undefined, this),
+                        /* @__PURE__ */ jsxDEV(Panel, {
+                          direction: "row",
+                          height: 20,
+                          padding: { left: 6, top: 0, right: 6, bottom: 0 },
+                          alignItems: "center",
+                          justifyContent: "space-between",
+                          children: [
+                            /* @__PURE__ */ jsxDEV(Label, {
+                              text: "优惠",
+                              fontSize: 10.5,
+                              color: theme.mutedText,
+                              verticalAlign: "center"
+                            }, undefined, false, undefined, this),
+                            /* @__PURE__ */ jsxDEV(Label, {
+                              text: detail.discount,
+                              fontSize: 11,
+                              color: theme.bodyText,
+                              verticalAlign: "center"
+                            }, undefined, false, undefined, this)
+                          ]
+                        }, undefined, true, undefined, this),
+                        /* @__PURE__ */ jsxDEV(Panel, {
+                          direction: "row",
+                          height: 34,
+                          cornerRadius: 10,
+                          background: "#E0EEFF99",
+                          borderColor: "#FFFFFFDC",
+                          border: { left: 1, top: 1, right: 1, bottom: 1 },
+                          padding: { left: 10, top: 0, right: 10, bottom: 0 },
+                          alignItems: "center",
+                          justifyContent: "space-between",
+                          children: [
+                            /* @__PURE__ */ jsxDEV(Label, {
+                              text: "实付金额",
+                              fontSize: 12.5,
+                              bold: true,
+                              color: theme.titleText,
+                              verticalAlign: "center"
+                            }, undefined, false, undefined, this),
+                            /* @__PURE__ */ jsxDEV(Label, {
+                              text: detail.paidAmount,
+                              fontSize: 14.5,
+                              bold: true,
+                              color: theme.titleText,
+                              verticalAlign: "center"
+                            }, undefined, false, undefined, this)
+                          ]
+                        }, undefined, true, undefined, this)
+                      ]
+                    }, undefined, true, undefined, this)
+                  ]
+                }, undefined, true, undefined, this)
+              ]
+            }, undefined, true, undefined, this),
+            /* @__PURE__ */ jsxDEV(Panel, {
+              direction: "column",
+              width: 286,
+              minWidth: 286,
+              flexShrink: 0,
+              padding: 0,
+              spacing: 10,
+              alignItems: "stretch",
+              children: [
+                /* @__PURE__ */ jsxDEV(Panel, {
+                  direction: "column",
+                  height: 112,
+                  minHeight: 112,
+                  background: theme.cardBg,
+                  backdropBlur: theme.cardBlur,
+                  borderColor: theme.cardBorder,
+                  border: { left: 1, top: 1, right: 1, bottom: 1 },
+                  cornerRadius: 16,
+                  shadowBlur: 12,
+                  shadowOffsetY: 4,
+                  shadowColor: theme.cardShadow,
+                  padding: { left: 14, top: 10, right: 14, bottom: 10 },
+                  spacing: 6,
+                  alignItems: "stretch",
+                  children: [
+                    /* @__PURE__ */ jsxDEV(Panel, {
+                      direction: "row",
+                      height: 22,
+                      padding: 0,
+                      spacing: 6,
+                      alignItems: "center",
+                      children: [
+                        /* @__PURE__ */ jsxDEV(Icon, {
+                          name: "map-pin",
+                          size: 13,
+                          color: theme.bodyText,
+                          strokeWidth: 1.8
+                        }, undefined, false, undefined, this),
+                        /* @__PURE__ */ jsxDEV(Label, {
+                          text: "收货地址",
+                          fontSize: 12.5,
+                          bold: true,
+                          color: theme.titleText,
+                          verticalAlign: "center"
+                        }, undefined, false, undefined, this)
+                      ]
+                    }, undefined, true, undefined, this),
+                    /* @__PURE__ */ jsxDEV(Panel, {
+                      direction: "row",
+                      height: 22,
+                      padding: 0,
+                      alignItems: "center",
+                      justifyContent: "space-between",
+                      children: [
+                        /* @__PURE__ */ jsxDEV(Panel, {
+                          direction: "row",
+                          flexGrow: 1,
+                          flexBasis: 0,
+                          padding: 0,
+                          spacing: 6,
+                          alignItems: "center",
+                          children: [
+                            /* @__PURE__ */ jsxDEV(Icon, {
+                              name: "user",
+                              size: 12,
+                              color: theme.mutedText,
+                              strokeWidth: 1.8
+                            }, undefined, false, undefined, this),
+                            /* @__PURE__ */ jsxDEV(Label, {
+                              text: `${detail.recipient}  ${detail.phone}`,
+                              fontSize: 11,
+                              bold: true,
+                              color: theme.titleText,
+                              verticalAlign: "center"
+                            }, undefined, false, undefined, this)
+                          ]
+                        }, undefined, true, undefined, this),
+                        detail.isDefaultAddress ? /* @__PURE__ */ jsxDEV(Badge, {
+                          text: "默认地址",
+                          fontSize: 9,
+                          cornerRadius: 8,
+                          background: "#DBEAFEE6",
+                          color: theme.brandBlue,
+                          borderColor: "#BFDBFE"
+                        }, undefined, false, undefined, this) : null
+                      ]
+                    }, undefined, true, undefined, this),
+                    /* @__PURE__ */ jsxDEV(Panel, {
+                      direction: "column",
+                      padding: { left: 18, top: 0, right: 0, bottom: 0 },
+                      spacing: 2,
+                      children: [
+                        /* @__PURE__ */ jsxDEV(Label, {
+                          text: detail.addressLine1,
+                          fontSize: 10,
+                          color: theme.bodyText
+                        }, undefined, false, undefined, this),
+                        /* @__PURE__ */ jsxDEV(Label, {
+                          text: detail.addressLine2,
+                          fontSize: 10,
+                          color: theme.mutedText
+                        }, undefined, false, undefined, this)
+                      ]
+                    }, undefined, true, undefined, this)
+                  ]
+                }, undefined, true, undefined, this),
+                /* @__PURE__ */ jsxDEV(Panel, {
+                  direction: "column",
+                  height: 132,
+                  minHeight: 132,
+                  background: theme.cardBg,
+                  backdropBlur: theme.cardBlur,
+                  borderColor: theme.cardBorder,
+                  border: { left: 1, top: 1, right: 1, bottom: 1 },
+                  cornerRadius: 16,
+                  shadowBlur: 12,
+                  shadowOffsetY: 4,
+                  shadowColor: theme.cardShadow,
+                  padding: { left: 14, top: 10, right: 14, bottom: 10 },
+                  spacing: 8,
+                  alignItems: "stretch",
+                  children: [
+                    /* @__PURE__ */ jsxDEV(Panel, {
+                      direction: "row",
+                      height: 22,
+                      padding: 0,
+                      alignItems: "center",
+                      justifyContent: "space-between",
+                      children: [
+                        /* @__PURE__ */ jsxDEV(Label, {
+                          text: "物流跟踪",
+                          fontSize: 12.5,
+                          bold: true,
+                          color: theme.titleText,
+                          verticalAlign: "center"
+                        }, undefined, false, undefined, this),
+                        /* @__PURE__ */ jsxDEV(Label, {
+                          text: detail.logisticsHint,
+                          fontSize: 9.5,
+                          color: theme.mutedText,
+                          verticalAlign: "center"
+                        }, undefined, false, undefined, this)
+                      ]
+                    }, undefined, true, undefined, this),
+                    /* @__PURE__ */ jsxDEV(Panel, {
+                      direction: "column",
+                      flexGrow: 1,
+                      flexBasis: 0,
+                      padding: 0,
+                      spacing: 8,
+                      justifyContent: "center",
+                      children: detail.logisticsEvents.map((ev) => /* @__PURE__ */ jsxDEV(Panel, {
+                        direction: "row",
+                        height: 18,
+                        padding: 0,
+                        spacing: 8,
+                        alignItems: "center",
+                        children: [
+                          /* @__PURE__ */ jsxDEV(Panel, {
+                            width: 8,
+                            minWidth: 8,
+                            height: 8,
+                            cornerRadius: 4,
+                            background: ev.done ? theme.brandBlue : "transparent",
+                            borderColor: ev.done ? theme.brandBlue : theme.subtleText,
+                            border: { left: 1.5, top: 1.5, right: 1.5, bottom: 1.5 },
+                            padding: 0
+                          }, undefined, false, undefined, this),
+                          /* @__PURE__ */ jsxDEV(Label, {
+                            text: ev.status,
+                            width: 42,
+                            minWidth: 42,
+                            fontSize: 10.5,
+                            bold: ev.done,
+                            color: ev.done ? theme.titleText : theme.mutedText,
+                            verticalAlign: "center"
+                          }, undefined, false, undefined, this),
+                          /* @__PURE__ */ jsxDEV(Label, {
+                            text: ev.time,
+                            width: 92,
+                            minWidth: 92,
+                            fontSize: 9.5,
+                            color: theme.subtleText,
+                            verticalAlign: "center"
+                          }, undefined, false, undefined, this),
+                          /* @__PURE__ */ jsxDEV(Label, {
+                            text: ev.desc,
+                            flexGrow: 1,
+                            flexBasis: 0,
+                            fontSize: 10,
+                            color: ev.done ? theme.bodyText : theme.mutedText,
+                            horizontalAlign: "end",
+                            verticalAlign: "center"
+                          }, undefined, false, undefined, this)
+                        ]
+                      }, ev.status, true, undefined, this))
+                    }, undefined, false, undefined, this)
+                  ]
+                }, undefined, true, undefined, this),
+                /* @__PURE__ */ jsxDEV(Panel, {
+                  direction: "column",
+                  flexGrow: 1,
+                  flexBasis: 0,
+                  background: theme.cardBg,
+                  backdropBlur: theme.cardBlur,
+                  borderColor: theme.cardBorder,
+                  border: { left: 1, top: 1, right: 1, bottom: 1 },
+                  cornerRadius: 16,
+                  shadowBlur: 12,
+                  shadowOffsetY: 4,
+                  shadowColor: theme.cardShadow,
+                  padding: { left: 14, top: 10, right: 14, bottom: 10 },
+                  spacing: 8,
+                  justifyContent: "start",
+                  alignItems: "stretch",
+                  children: [
+                    /* @__PURE__ */ jsxDEV(Label, {
+                      text: "支付信息",
+                      fontSize: 12.5,
+                      bold: true,
+                      color: theme.titleText
+                    }, undefined, false, undefined, this),
+                    /* @__PURE__ */ jsxDEV(Panel, {
+                      direction: "column",
+                      flexGrow: 1,
+                      flexBasis: 0,
+                      padding: 0,
+                      spacing: 6,
+                      justifyContent: "center",
+                      alignItems: "stretch",
+                      children: [
+                        /* @__PURE__ */ jsxDEV(Panel, {
+                          direction: "row",
+                          height: 18,
+                          padding: 0,
+                          alignItems: "center",
+                          justifyContent: "space-between",
+                          children: [
+                            /* @__PURE__ */ jsxDEV(Label, {
+                              text: "支付方式",
+                              fontSize: 10,
+                              color: theme.mutedText,
+                              verticalAlign: "center"
+                            }, undefined, false, undefined, this),
+                            /* @__PURE__ */ jsxDEV(Label, {
+                              text: detail.payMethod,
+                              fontSize: 10.5,
+                              bold: true,
+                              color: theme.titleText,
+                              verticalAlign: "center"
+                            }, undefined, false, undefined, this)
+                          ]
+                        }, undefined, true, undefined, this),
+                        /* @__PURE__ */ jsxDEV(Panel, {
+                          direction: "row",
+                          height: 18,
+                          padding: 0,
+                          alignItems: "center",
+                          justifyContent: "space-between",
+                          children: [
+                            /* @__PURE__ */ jsxDEV(Label, {
+                              text: "支付时间",
+                              fontSize: 10,
+                              color: theme.mutedText,
+                              verticalAlign: "center"
+                            }, undefined, false, undefined, this),
+                            /* @__PURE__ */ jsxDEV(Label, {
+                              text: detail.payTime,
+                              fontSize: 10,
+                              color: theme.bodyText,
+                              verticalAlign: "center"
+                            }, undefined, false, undefined, this)
+                          ]
+                        }, undefined, true, undefined, this),
+                        /* @__PURE__ */ jsxDEV(Panel, {
+                          direction: "row",
+                          height: 18,
+                          padding: 0,
+                          alignItems: "center",
+                          justifyContent: "space-between",
+                          children: [
+                            /* @__PURE__ */ jsxDEV(Label, {
+                              text: "支付金额",
+                              fontSize: 10,
+                              color: theme.mutedText,
+                              verticalAlign: "center"
+                            }, undefined, false, undefined, this),
+                            /* @__PURE__ */ jsxDEV(Label, {
+                              text: detail.payAmountText,
+                              fontSize: 10.5,
+                              bold: true,
+                              color: theme.titleText,
+                              verticalAlign: "center"
+                            }, undefined, false, undefined, this)
+                          ]
+                        }, undefined, true, undefined, this),
+                        /* @__PURE__ */ jsxDEV(Panel, {
+                          direction: "row",
+                          height: 18,
+                          padding: 0,
+                          alignItems: "center",
+                          justifyContent: "space-between",
+                          children: [
+                            /* @__PURE__ */ jsxDEV(Label, {
+                              text: "交易单号",
+                              fontSize: 10,
+                              color: theme.mutedText,
+                              verticalAlign: "center"
+                            }, undefined, false, undefined, this),
+                            /* @__PURE__ */ jsxDEV(Label, {
+                              text: detail.tradeNo,
+                              fontSize: 9.5,
+                              color: theme.bodyText,
+                              verticalAlign: "center"
+                            }, undefined, false, undefined, this)
+                          ]
+                        }, undefined, true, undefined, this)
+                      ]
+                    }, undefined, true, undefined, this),
+                    /* @__PURE__ */ jsxDEV(Panel, {
+                      direction: "row",
+                      height: 28,
+                      cornerRadius: 10,
+                      background: "#E0EEFF88",
+                      borderColor: "#FFFFFFCC",
+                      border: { left: 1, top: 1, right: 1, bottom: 1 },
+                      padding: 0,
+                      alignItems: "center",
+                      justifyContent: "center",
+                      children: /* @__PURE__ */ jsxDEV(Label, {
+                        text: detail.payBannerText,
+                        fontSize: 10,
+                        color: theme.brandBlue,
+                        verticalAlign: "center"
+                      }, undefined, false, undefined, this)
+                    }, undefined, false, undefined, this)
+                  ]
+                }, undefined, true, undefined, this),
+                /* @__PURE__ */ jsxDEV(Panel, {
+                  direction: "row",
+                  height: 34,
+                  minHeight: 34,
+                  padding: 0,
+                  spacing: 8,
+                  alignItems: "stretch",
+                  children: [
+                    /* @__PURE__ */ jsxDEV(Panel, {
+                      direction: "row",
+                      flexGrow: 1,
+                      flexBasis: 0,
+                      cornerRadius: 12,
+                      gradientStart: "#60A5FA",
+                      gradientEnd: "#3B82F6",
+                      gradientAngle: 135,
+                      shadowBlur: 10,
+                      shadowOffsetY: 3,
+                      shadowColor: "#3B82F644",
+                      padding: 0,
+                      spacing: 6,
+                      alignItems: "center",
+                      justifyContent: "center",
+                      onClick: () => onActionToast(`正在生成订单 ${detail.orderNo} 打印预览...`),
+                      children: [
+                        /* @__PURE__ */ jsxDEV(Icon, {
+                          name: "printer",
+                          size: 13,
+                          color: "#FFFFFF",
+                          strokeWidth: 1.9
+                        }, undefined, false, undefined, this),
+                        /* @__PURE__ */ jsxDEV(Label, {
+                          text: "打印订单",
+                          fontSize: 11,
+                          bold: true,
+                          color: "#FFFFFF",
+                          verticalAlign: "center"
+                        }, undefined, false, undefined, this)
+                      ]
+                    }, undefined, true, undefined, this),
+                    /* @__PURE__ */ jsxDEV(Panel, {
+                      direction: "row",
+                      width: 74,
+                      minWidth: 74,
+                      flexShrink: 0,
+                      cornerRadius: 12,
+                      background: theme.cardBg,
+                      borderColor: theme.cardBorder,
+                      border: { left: 1, top: 1, right: 1, bottom: 1 },
+                      padding: 0,
+                      spacing: 5,
+                      alignItems: "center",
+                      justifyContent: "center",
+                      onClick: () => onActionToast(`已提交订单 ${detail.orderNo} 退款申请`),
+                      children: [
+                        /* @__PURE__ */ jsxDEV(Icon, {
+                          name: "rotate-ccw",
+                          size: 12,
+                          color: theme.bodyText,
+                          strokeWidth: 1.8
+                        }, undefined, false, undefined, this),
+                        /* @__PURE__ */ jsxDEV(Label, {
+                          text: "退款",
+                          fontSize: 10.5,
+                          color: theme.bodyText,
+                          verticalAlign: "center"
+                        }, undefined, false, undefined, this)
+                      ]
+                    }, undefined, true, undefined, this),
+                    /* @__PURE__ */ jsxDEV(Panel, {
+                      direction: "row",
+                      width: 74,
+                      minWidth: 74,
+                      flexShrink: 0,
+                      cornerRadius: 12,
+                      background: theme.cardBg,
+                      borderColor: theme.cardBorder,
+                      border: { left: 1, top: 1, right: 1, bottom: 1 },
+                      padding: 0,
+                      spacing: 5,
+                      alignItems: "center",
+                      justifyContent: "center",
+                      onClick: () => onActionToast(`已打开订单 ${detail.orderNo} 备注编辑器`),
+                      children: [
+                        /* @__PURE__ */ jsxDEV(Icon, {
+                          name: "edit",
+                          size: 12,
+                          color: theme.bodyText,
+                          strokeWidth: 1.8
+                        }, undefined, false, undefined, this),
+                        /* @__PURE__ */ jsxDEV(Label, {
+                          text: "备注",
+                          fontSize: 10.5,
+                          color: theme.bodyText,
+                          verticalAlign: "center"
+                        }, undefined, false, undefined, this)
+                      ]
+                    }, undefined, true, undefined, this)
+                  ]
+                }, undefined, true, undefined, this)
+              ]
+            }, undefined, true, undefined, this)
+          ]
+        }, undefined, true, undefined, this)
+      ]
+    }, undefined, true, undefined, this);
+  }
+
   // react/demos/nexora_glass_dashboard/index.tsx
   var CHANNELS = ["全部渠道", "线上商城", "企业直购"];
-  function NexoraGlassDashboardApp() {
+  function NexoraGlassDashboardApp({
+    initialTab = "dashboard"
+  } = {}) {
     const [glassMode, setGlassMode] = useState("fluid");
-    const [activeTab, setActiveTab] = useState("dashboard");
+    const [activeTab, setActiveTab] = useState(initialTab);
     const [searchText, setSearchText] = useState("");
     const [range, setRange] = useState("7d");
     const [sourcePeriod, setSourcePeriod] = useState("thisMonth");
@@ -2808,6 +3924,14 @@
                 glassMode,
                 pageTitle: activeNav.label,
                 subtitle: "欢迎回来，Alex！以下是您的业务数据概览。",
+                breadcrumb: activeTab === "orders" ? {
+                  parentLabel: "订单管理",
+                  currentLabel: "订单详情",
+                  onBack: () => {
+                    setActiveTab("dashboard");
+                    setToastMsg("");
+                  }
+                } : undefined,
                 searchText,
                 onSearchChange: setSearchText,
                 onToggleGlassMode: handleToggleGlassMode,
@@ -2875,7 +3999,11 @@
                         channelFilter,
                         selectedOrderId,
                         onCycleChannel: () => setChannelIdx((i) => (i + 1) % CHANNELS.length),
-                        onSelectOrder: setSelectedOrderId
+                        onSelectOrder: (id) => {
+                          setSelectedOrderId(id);
+                          setActiveTab("orders");
+                          setToastMsg("");
+                        }
                       }, undefined, false, undefined, this),
                       /* @__PURE__ */ jsxDEV(DataCompareCard, {
                         theme,
@@ -2885,7 +4013,11 @@
                     ]
                   }, undefined, true, undefined, this)
                 ]
-              }, undefined, true, undefined, this) : /* @__PURE__ */ jsxDEV(Panel, {
+              }, undefined, true, undefined, this) : activeTab === "orders" ? /* @__PURE__ */ jsxDEV(OrderDetailView, {
+                theme,
+                detail: getOrderDetail(selectedOrderId),
+                onActionToast: setToastMsg
+              }, undefined, false, undefined, this) : /* @__PURE__ */ jsxDEV(Panel, {
                 direction: "column",
                 flexGrow: 1,
                 flexBasis: 0,

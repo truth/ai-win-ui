@@ -256,3 +256,148 @@ export const RADAR_COMPARE_DATA: Record<RangeKey, { categories: string[]; values
   },
 };
 
+export interface OrderDetailItem {
+  id: string;
+  name: string;
+  spec: string;
+  unitPrice: string;
+  qty: number;
+  subtotal: string;
+  previewType: "sparkline" | "donut";
+}
+
+export interface OrderStepItem {
+  label: string;
+  time: string;
+  icon: string;
+  state: "done" | "active" | "pending";
+}
+
+export interface LogisticsEvent {
+  status: string;
+  time: string;
+  desc: string;
+  done: boolean;
+}
+
+export interface OrderDetailData {
+  orderNo: string;
+  statusBadge: string;
+  statusType: OrderStatus;
+  steps: OrderStepItem[];
+  items: OrderDetailItem[];
+  goodsTotal: string;
+  shippingFee: string;
+  discount: string;
+  paidAmount: string;
+  recipient: string;
+  phone: string;
+  isDefaultAddress: boolean;
+  addressLine1: string;
+  addressLine2: string;
+  logisticsHint: string;
+  logisticsEvents: LogisticsEvent[];
+  payMethod: string;
+  payTime: string;
+  payAmountText: string;
+  tradeNo: string;
+  payBannerText: string;
+}
+
+export const DEFAULT_ORDER_DETAIL: OrderDetailData = {
+  orderNo: "#ORD20240707001",
+  statusBadge: "已付款",
+  statusType: "已支付",
+  steps: [
+    { label: "提交订单", time: "2024-07-07 14:23", icon: "clipboard", state: "done" },
+    { label: "付款成功", time: "2024-07-07 14:28", icon: "credit-card", state: "active" },
+    { label: "商品发货", time: "待更新", icon: "truck", state: "pending" },
+    { label: "确认收货", time: "待更新", icon: "mail", state: "pending" },
+  ],
+  items: [
+    {
+      id: "item-1",
+      name: "营收趋势",
+      spec: "趋势分析 · 高级版",
+      unitPrice: "2,680.00",
+      qty: 1,
+      subtotal: "2,680.00",
+      previewType: "sparkline",
+    },
+    {
+      id: "item-2",
+      name: "用户来源占比",
+      spec: "数据分析 · 团队版",
+      unitPrice: "1,299.00",
+      qty: 1,
+      subtotal: "1,299.00",
+      previewType: "donut",
+    },
+  ],
+  goodsTotal: "3,979.00",
+  shippingFee: "0.00",
+  discount: "- 200.00",
+  paidAmount: "3,779.00",
+  recipient: "张三",
+  phone: "138 0000 0000",
+  isDefaultAddress: true,
+  addressLine1: "浙江省杭州市西湖区文三路 100 号",
+  addressLine2: "未来科技城 A 座 1203 室",
+  logisticsHint: "暂无物流信息",
+  logisticsEvents: [
+    { status: "已下单", time: "2024-07-07 14:23", desc: "订单已提交", done: true },
+    { status: "已付款", time: "2024-07-07 14:28", desc: "支付成功", done: true },
+    { status: "待发货", time: "--", desc: "等待商家发货", done: false },
+  ],
+  payMethod: "支付宝",
+  payTime: "2024-07-07 14:28",
+  payAmountText: "3,779.00 元",
+  tradeNo: "20240707142800123456",
+  payBannerText: "订单已付款，等待发货",
+};
+
+export function getOrderDetail(orderId: string): OrderDetailData {
+  const found = RECENT_ORDERS.find((o) => o.id === orderId);
+  if (!found || found.id === "#ORD20240407001") {
+    return DEFAULT_ORDER_DETAIL;
+  }
+  const numericAmount = found.amount.replace(/[^\d.,]/g, "") + ".00";
+  const isShipped = found.status === "已发货";
+  const isPending = found.status === "待发货";
+  return {
+    ...DEFAULT_ORDER_DETAIL,
+    orderNo: found.id,
+    statusBadge: found.status,
+    statusType: found.status,
+    recipient: found.customer,
+    items: [
+      {
+        id: `${found.id}-1`,
+        name: found.product,
+        spec: `${found.channel} · 标准版`,
+        unitPrice: numericAmount,
+        qty: 1,
+        subtotal: numericAmount,
+        previewType: "sparkline",
+      },
+    ],
+    goodsTotal: numericAmount,
+    discount: "0.00",
+    paidAmount: numericAmount,
+    payAmountText: `${numericAmount} 元`,
+    payTime: found.time,
+    logisticsHint: isShipped ? "顺丰速运 · SF14820931" : "暂无物流信息",
+    payBannerText: isShipped
+      ? "商品已发出，运输中"
+      : isPending
+      ? "订单已确认，等待仓库出库"
+      : "订单已付款，等待发货",
+    steps: [
+      { label: "提交订单", time: found.time, icon: "clipboard", state: "done" },
+      { label: "付款成功", time: found.time, icon: "credit-card", state: isShipped ? "done" : "active" },
+      { label: "商品发货", time: isShipped ? found.time : "待更新", icon: "truck", state: isShipped ? "active" : "pending" },
+      { label: "确认收货", time: "待更新", icon: "mail", state: "pending" },
+    ],
+  };
+}
+

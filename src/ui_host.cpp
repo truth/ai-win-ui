@@ -2243,7 +2243,7 @@ private:
         }
         const bool supportsPartial = (m_renderer && m_renderer->Backend() == RendererBackend::Skia);
         if (supportsPartial && !m_pendingDirtyRegion.IsEmpty() && !m_pendingDirtyRegion.IsFull() &&
-            !m_windowChrome.IsLayered()) {
+            !m_windowChrome.HasAcrylicBackdrop()) {
             if (m_uiContext.showDevTools) {
                 m_pendingDirtyRegion.AddRect(ComputeDevToolsOverlayRect(2.0f));
             }
@@ -2266,7 +2266,7 @@ private:
     void OnPaint() {
         const bool supportsPartial = (m_renderer && m_renderer->Backend() == RendererBackend::Skia);
         ai_win_ui::DirtyRegion paintDirtyRegion;
-        if (m_isInitialized && supportsPartial && !m_windowChrome.IsLayered() &&
+        if (m_isInitialized && supportsPartial && !m_windowChrome.HasAcrylicBackdrop() &&
             m_viewportWidth > 0.0f && m_viewportHeight > 0.0f) {
             HRGN updateRgn = CreateRectRgn(0, 0, 0, 0);
             if (updateRgn) {
@@ -2299,7 +2299,7 @@ private:
 
         if (m_isInitialized && m_renderer) {
             m_frameProfiler.BeginPaint();
-            if (supportsPartial && !m_windowChrome.IsLayered()) {
+            if (supportsPartial && !m_windowChrome.HasAcrylicBackdrop()) {
                 if (paintDirtyRegion.IsEmpty()) {
                     const float paintW = static_cast<float>(ps.rcPaint.right - ps.rcPaint.left);
                     const float paintH = static_cast<float>(ps.rcPaint.bottom - ps.rcPaint.top);
@@ -2332,7 +2332,7 @@ private:
 
             // Layered present and OS acrylic backdrop clear to transparent so desktop composites cleanly.
             const bool transparentClear = m_windowChrome.IsLayered() || m_windowChrome.HasAcrylicBackdrop();
-            if (transparentClear) {
+            if (m_windowChrome.HasAcrylicBackdrop()) {
                 m_renderer->ClearDirtyRect();
             }
             const Color clearColor = transparentClear
@@ -2368,7 +2368,7 @@ private:
             m_frameProfiler.EndPaint();
             if (m_uiContext.showDevTools && m_frameStatsLive) {
                 // Keep overlay numbers fresh without forcing full-screen Skia repaints.
-                if (supportsPartial && !m_windowChrome.IsLayered()) {
+                if (supportsPartial && !m_windowChrome.HasAcrylicBackdrop()) {
                     const RECT devRc = ToGdiRect(ComputeDevToolsOverlayRect(2.0f));
                     InvalidateRect(m_hwnd, &devRc, FALSE);
                 } else {

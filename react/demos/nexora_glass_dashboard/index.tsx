@@ -17,6 +17,7 @@ import {
   RECENT_ORDERS,
   RangeKey,
   SourcePeriodKey,
+  getOrderDetail,
 } from "./data/mockData.ts";
 import { GlassSidebar } from "./components/GlassSidebar.tsx";
 import { GlassHeader } from "./components/GlassHeader.tsx";
@@ -26,12 +27,17 @@ import { UserSourceCard } from "./components/UserSourceCard.tsx";
 import { ProjectProgressCard } from "./components/ProjectProgressCard.tsx";
 import { RecentOrdersCard } from "./components/RecentOrdersCard.tsx";
 import { DataCompareCard } from "./components/DataCompareCard.tsx";
+import { OrderDetailView } from "./components/OrderDetailView.tsx";
 
 const CHANNELS: ChannelFilter[] = ["全部渠道", "线上商城", "企业直购"];
 
-export function NexoraGlassDashboardApp() {
+export function NexoraGlassDashboardApp({
+  initialTab = "dashboard",
+}: {
+  initialTab?: NavTabId;
+} = {}) {
   const [glassMode, setGlassMode] = useState<GlassMode>("fluid");
-  const [activeTab, setActiveTab] = useState<NavTabId>("dashboard");
+  const [activeTab, setActiveTab] = useState<NavTabId>(initialTab);
   const [searchText, setSearchText] = useState("");
   const [range, setRange] = useState<RangeKey>("7d");
   const [sourcePeriod, setSourcePeriod] = useState<SourcePeriodKey>("thisMonth");
@@ -122,6 +128,18 @@ export function NexoraGlassDashboardApp() {
           glassMode={glassMode}
           pageTitle={activeNav.label}
           subtitle="欢迎回来，Alex！以下是您的业务数据概览。"
+          breadcrumb={
+            activeTab === "orders"
+              ? {
+                  parentLabel: "订单管理",
+                  currentLabel: "订单详情",
+                  onBack: () => {
+                    setActiveTab("dashboard");
+                    setToastMsg("");
+                  },
+                }
+              : undefined
+          }
           searchText={searchText}
           onSearchChange={setSearchText}
           onToggleGlassMode={handleToggleGlassMode}
@@ -183,7 +201,11 @@ export function NexoraGlassDashboardApp() {
                 channelFilter={channelFilter}
                 selectedOrderId={selectedOrderId}
                 onCycleChannel={() => setChannelIdx((i) => (i + 1) % CHANNELS.length)}
-                onSelectOrder={setSelectedOrderId}
+                onSelectOrder={(id) => {
+                  setSelectedOrderId(id);
+                  setActiveTab("orders");
+                  setToastMsg("");
+                }}
               />
               <DataCompareCard
                 theme={theme}
@@ -192,6 +214,12 @@ export function NexoraGlassDashboardApp() {
               />
             </Panel>
           </Panel>
+        ) : activeTab === "orders" ? (
+          <OrderDetailView
+            theme={theme}
+            detail={getOrderDetail(selectedOrderId)}
+            onActionToast={setToastMsg}
+          />
         ) : (
           /* Secondary Glass View when clicking other sidebar modules */
           <Panel

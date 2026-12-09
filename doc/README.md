@@ -39,6 +39,7 @@ older design snapshot.
   - comparison of prebuilt Skia package options
 - `doc/plan/`
   - dated implementation plans (shipped and active)
+  - **Nexora Glassmorphism Dashboard & Skia Backdrop Blur:** `2026-12-09-nexora-glassmorphism-dashboard.md`
   - **Office 2016 (Word) Style Demo (React JSX + Custom Chrome):** `2026-12-06-office-2016-style-demo.md`
   - **Skia TextBlob LRU Cache & Multi-Dirty-Rect Optimization:** `2026-11-20-skia-textblob-and-multi-dirty-rect.md`
   - **React JSX Native UI (QuickJS-ng + Dual-Thread Bridge):** `2026-11-20-react-jsx-native-ui.md`
