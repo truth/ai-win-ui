@@ -127,6 +127,7 @@ public:
         m_svgPathCache.clear();
         m_backdropScratch.reset();
         m_backdropBlurred.reset();
+        m_scaledBitmapImage.reset();
         ReleasePresentSurface();
     }
 
@@ -472,7 +473,7 @@ public:
             return;
         }
 
-        const int scale = (sigma >= 4.0f) ? 4 : ((sigma >= 2.0f) ? 2 : 1);
+        const int scale = (sigma >= 6.0f) ? 8 : ((sigma >= 2.5f) ? 4 : 2);
         const int smallW = std::max(1, (srcIRect.width() + scale - 1) / scale);
         const int smallH = std::max(1, (srcIRect.height() + scale - 1) / scale);
 
@@ -969,6 +970,9 @@ public:
     }
 
     void DrawBitmap(BitmapHandle bitmap, const Rect& rect) override {
+        if (!IntersectsDirtyRect(rect)) {
+            return;
+        }
         SkCanvas* canvas = Canvas();
         if (!canvas || !bitmap) {
             return;
@@ -979,8 +983,41 @@ public:
             return;
         }
 
+        const sk_sp<SkImage>& srcImg = skiaBitmap->Image();
+        const int dstW = static_cast<int>(std::lround(rect.Width()));
+        const int dstH = static_cast<int>(std::lround(rect.Height()));
+        if (dstW > 0 && dstH > 0 && dstW <= 2560 && dstH <= 1600 &&
+            (dstW != srcImg->width() || dstH != srcImg->height()) &&
+            static_cast<int64_t>(dstW) * dstH >= 160000) {
+            const uint32_t uid = srcImg->uniqueID();
+            if (!m_scaledBitmapImage || m_scaledBitmapId != uid ||
+                m_scaledBitmapW != dstW || m_scaledBitmapH != dstH) {
+                if (sk_sp<SkSurface> s = SkSurfaces::Raster(SkImageInfo::MakeN32Premul(dstW, dstH))) {
+                    SkPaint p;
+                    p.setBlendMode(SkBlendMode::kSrc);
+                    s->getCanvas()->drawImageRect(
+                        srcImg.get(),
+                        SkRect::MakeWH(static_cast<float>(dstW), static_cast<float>(dstH)),
+                        m_bitmapSampling,
+                        &p);
+                    m_scaledBitmapImage = s->makeImageSnapshot();
+                    m_scaledBitmapId = uid;
+                    m_scaledBitmapW = dstW;
+                    m_scaledBitmapH = dstH;
+                }
+            }
+            if (m_scaledBitmapImage) {
+                canvas->drawImageRect(
+                    m_scaledBitmapImage.get(),
+                    ToSkRect(rect),
+                    SkSamplingOptions(),
+                    nullptr);
+                return;
+            }
+        }
+
         canvas->drawImageRect(
-            skiaBitmap->Image(),
+            srcImg,
             ToSkRect(rect),
             m_bitmapSampling,
             nullptr);
@@ -1499,6 +1536,10 @@ private:
     sk_sp<SkSurface> m_surface;
     sk_sp<SkSurface> m_backdropScratch;
     sk_sp<SkSurface> m_backdropBlurred;
+    sk_sp<SkImage> m_scaledBitmapImage;
+    uint32_t m_scaledBitmapId = 0;
+    int m_scaledBitmapW = 0;
+    int m_scaledBitmapH = 0;
     sk_sp<SkFontMgr> m_fontMgr;
     sk_sp<SkTypeface> m_defaultTypeface;
     // Declared AFTER m_fontMgr and m_defaultTypeface so cached blobs release before COM/FontMgr teardown.

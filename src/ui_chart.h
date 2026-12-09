@@ -194,6 +194,9 @@ public:
         m_hoverIndex = newIndex;
         m_mouseX = x;
         m_mouseY = y;
+        if (changed) {
+            InvalidateSelf(24.0f);
+        }
         return changed;
     }
 
@@ -201,6 +204,9 @@ public:
         const bool baseChanged = UIElement::OnMouseLeave();
         const bool changed = m_hoverIndex >= 0;
         m_hoverIndex = -1;
+        if (changed) {
+            InvalidateSelf(24.0f);
+        }
         return changed || baseChanged;
     }
 
