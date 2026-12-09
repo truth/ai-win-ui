@@ -106,6 +106,13 @@ public:
                                 float offsetY,
                                 float blur,
                                 const Color& color) = 0;
+    virtual void FillBackdropBlur(const Rect& rect,
+                                  const CornerRadius& radii,
+                                  float blurRadius) {
+        (void)rect;
+        (void)radii;
+        (void)blurRadius;
+    }
     virtual void DrawRect(const Rect& rect, const Color& color, float strokeWidth = 1.0f) = 0;
     virtual void DrawRoundedRect(const Rect& rect, const Color& color, float strokeWidth, float radius) = 0;
     virtual void DrawRRect(const Rect& rect, const CornerRadius& radii, const Color& color, float strokeWidth = 1.0f) {

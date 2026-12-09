@@ -791,6 +791,108 @@ bool TestCircularProgressAndImageNodes() {
     return true;
 }
 
+bool TestNexoraGlassBundleAndCharts() {
+    using namespace ai_win_ui::react;
+    auto check = [](bool cond, const char* msg) -> bool {
+        if (!cond) {
+            std::printf("  [FAIL] %s\n", msg);
+            return false;
+        }
+        return true;
+    };
+
+    const std::string bundle = LoadBundleFile("resource/react/nexora_glass_dashboard.bundle.js");
+    if (bundle.empty()) {
+        std::printf("[FAIL] Missing resource/react/nexora_glass_dashboard.bundle.js\n");
+        return false;
+    }
+
+    FakeSurface surface;
+    std::vector<UiEvent> emitted;
+    ai_win_ui::react::ReactNodeRegistry reg(
+        surface, [&](ai_win_ui::react::UiEvent&& ev) { emitted.push_back(std::move(ev)); });
+    ai_win_ui::react::ReactJsRuntime js([&](ai_win_ui::react::MutationBatch&& batch) {
+        reg.ApplyBatch(std::move(batch));
+    });
+
+    if (!check(js.InitSynchronouslyForTest(), "nexora InitSynchronouslyForTest")) return false;
+    if (!check(js.EvalSynchronouslyForTest(bundle, "nexora_glass_dashboard.bundle.js"),
+               "nexora EvalSynchronouslyForTest")) {
+        return false;
+    }
+
+    UIElement* root = surface.RootElement();
+    if (!check(root != nullptr, "nexora root element exists")) return false;
+    if (!check(root->GetWindowChromeRequest() == UIElement::WindowChromeRequest::Layered,
+               "nexora root requests layered chrome for true rounded corners")) {
+        return false;
+    }
+    if (!check(root->GetWindowBackdropRequest() == UIElement::WindowBackdropRequest::None,
+               "nexora starts in fluid backdrop mode")) {
+        return false;
+    }
+
+    auto* cardPanel = !root->Children().empty()
+        ? dynamic_cast<Panel*>(root->Children().front().get())
+        : nullptr;
+    if (!check(cardPanel != nullptr && cardPanel->backgroundImage == "images/nexora_glass_bg.png",
+               "nexora floating card backgroundImage == images/nexora_glass_bg.png")) {
+        return false;
+    }
+    if (!check(cardPanel->cornerRadius >= 16.0f,
+               "nexora floating card has rounded corners")) {
+        return false;
+    }
+
+    root->Measure(1024.0f, 672.0f);
+    root->Arrange(Rect::Make(0.0f, 0.0f, 1024.0f, 672.0f));
+
+    int blurPanels = 0;
+    int chartCount = 0;
+    int sparklineCount = 0;
+    bool hasRadarChart = false;
+    bool hasDonutChart = false;
+    int zeroLeaves = 0;
+
+    auto walk = [&](auto&& self, UIElement* el) -> void {
+        if (!el) return;
+        if (auto* p = dynamic_cast<Panel*>(el)) {
+            if (p->backdropBlur > 0.5f) ++blurPanels;
+        }
+        if (auto* c = dynamic_cast<Chart*>(el)) {
+            ++chartCount;
+            if (c->HasRadar()) hasRadarChart = true;
+            if (c->HasPieOrDonut()) hasDonutChart = true;
+            if (c->Bounds().Width() <= 0.0f || c->Bounds().Height() <= 0.0f) ++zeroLeaves;
+        }
+        if (auto* sp = dynamic_cast<SparklineChart*>(el)) {
+            ++sparklineCount;
+            if (sp->Bounds().Width() <= 0.0f || sp->Bounds().Height() <= 0.0f) ++zeroLeaves;
+        }
+        if (auto* lbl = dynamic_cast<Label*>(el)) {
+            if (!lbl->Text().empty() &&
+                (lbl->Bounds().Width() <= 0.0f || lbl->Bounds().Height() <= 0.0f)) {
+                ++zeroLeaves;
+            }
+        }
+        for (const auto& ch : el->Children()) {
+            self(self, ch.get());
+        }
+    };
+    walk(walk, root);
+
+    if (!check(blurPanels >= 8, "nexora mounted >= 8 backdropBlur glass panels")) return false;
+    if (!check(sparklineCount == 4, "nexora mounted 4 KPI SparklineCharts")) return false;
+    if (!check(chartCount == 4, "nexora mounted 4 Charts (trend, donut, bar, radar)")) return false;
+    if (!check(hasRadarChart, "nexora contains Radar chart")) return false;
+    if (!check(hasDonutChart, "nexora contains Donut chart")) return false;
+    if (!check(zeroLeaves == 0, "nexora has zero collapsed widgets/labels")) return false;
+
+    std::printf("[PASS] TestNexoraGlassBundleAndCharts (nodes=%zu, blurPanels=%d, charts=%d, sparklines=%d)\n",
+                reg.NodeCount(), blurPanels, chartCount, sparklineCount);
+    return true;
+}
+
 } // namespace
 
 int main() {
@@ -816,6 +918,10 @@ int main() {
     }
     if (!TestMemoryZipAndInlineReactBundle()) {
         std::printf("FAILED: TestMemoryZipAndInlineReactBundle\n");
+        return 1;
+    }
+    if (!TestNexoraGlassBundleAndCharts()) {
+        std::printf("FAILED: TestNexoraGlassBundleAndCharts\n");
         return 1;
     }
     std::printf("ALL REACT UNIT TESTS PASSED\n");

@@ -1,6 +1,7 @@
 #pragma once
 // Panel, GridPanel, Label, StatCard, SparklineChart, ShapePanel, DataTable, SeagullAnimation
 // See ui.h for the full umbrella include.
+#include "resource_provider.h"
 #include "ui_element.h"
 #include "ui_text.h"
 
@@ -36,6 +37,8 @@ public:
     CornerRadius cornerRadii{};
     Color background = ColorFromHex(0x000000, 0.0f);
     Color borderColor = ColorFromHex(0x6A6A6A, 0.0f);
+    float backdropBlur = 0.0f;
+    std::string backgroundImage;
     // Wave2 R7: optional panel-level gradient / soft shadow (also via style.decoration).
     LinearGradientSpec gradient{};
     SoftShadowSpec shadow{};
@@ -361,7 +364,50 @@ public:
         const bool hasBorder =
             scaledBorder.left > 0.0f || scaledBorder.top > 0.0f ||
             scaledBorder.right > 0.0f || scaledBorder.bottom > 0.0f;
-        const bool hasFill = drawBackground.a > 0.0f || drawGradient.enabled || drawShadow.enabled;
+        const bool hasFill = drawBackground.a > 0.0f || drawGradient.enabled || drawShadow.enabled || backdropBlur > 0.5f;
+        const float maxDrawRadius = ScaleValue(drawRadii.MaxRadius());
+
+        // Optional wallpaper / fluid glass background image clipped to panel radius
+        if (!backgroundImage.empty()) {
+            if (m_cachedBgImagePath != backgroundImage) {
+                m_cachedBgImagePath = backgroundImage;
+                m_cachedBgBitmap = nullptr;
+                m_cachedBgImageData.clear();
+                if (m_context && m_context->resourceProvider && m_context->resourceProvider->Exists(backgroundImage)) {
+                    m_cachedBgImageData = m_context->resourceProvider->LoadBytes(backgroundImage);
+                }
+            }
+            if (!m_cachedBgBitmap && !m_cachedBgImageData.empty()) {
+                m_cachedBgBitmap = renderer.CreateBitmapFromBytes(m_cachedBgImageData.data(), m_cachedBgImageData.size());
+            }
+            if (m_cachedBgBitmap) {
+                const Size srcSize = renderer.GetBitmapSize(m_cachedBgBitmap);
+                Rect drawRect = m_bounds;
+                if (srcSize.width > 0.0f && srcSize.height > 0.0f) {
+                    const float tw = m_bounds.Width();
+                    const float th = m_bounds.Height();
+                    const float sr = srcSize.width / srcSize.height;
+                    const float tr = (th > 0.0f) ? (tw / th) : 1.0f;
+                    if (sr > tr) {
+                        const float sw = th * sr;
+                        const float ox = (tw - sw) * 0.5f;
+                        drawRect = Rect::Make(m_bounds.left + ox, m_bounds.top, m_bounds.left + ox + sw, m_bounds.bottom);
+                    } else {
+                        const float sh = tw / sr;
+                        const float oy = (th - sh) * 0.5f;
+                        drawRect = Rect::Make(m_bounds.left, m_bounds.top + oy, m_bounds.right, m_bounds.top + oy + sh);
+                    }
+                }
+                if (maxDrawRadius > 0.5f) {
+                    renderer.PushRoundedClip(m_bounds, maxDrawRadius);
+                }
+                renderer.DrawBitmap(m_cachedBgBitmap, drawRect);
+                if (maxDrawRadius > 0.5f) {
+                    renderer.PopLayer();
+                }
+            }
+        }
+
         if (hasFill || hasBorder) {
             BoxDecoration deco;
             deco.background = drawBackground;
@@ -373,6 +419,7 @@ public:
                 ScaleValue(drawRadii.bottomRight),
                 ScaleValue(drawRadii.bottomLeft),
             };
+            deco.backdropBlur = ScaleValue(backdropBlur);
             deco.gradient = drawGradient;
             if (drawGradient.enabled) {
                 // Scale does not apply to colors; angle is unitless.
@@ -394,6 +441,9 @@ public:
     }
 
     std::string m_backgroundToken;
+    std::string m_cachedBgImagePath;
+    std::vector<uint8_t> m_cachedBgImageData;
+    BitmapHandle m_cachedBgBitmap = nullptr;
     bool m_clickPressed = false;
 
 private:
@@ -988,6 +1038,9 @@ public:
     Color baselineColor = ColorFromHex(0x314252);
     float cornerRadius = 10.0f;
     float strokeWidth = 2.0f;
+    bool smooth = false;
+    bool areaFill = false;
+    bool showBaseline = true;
 
 protected:
     float MeasurePreferredWidth(float availableWidth) const override {
@@ -1019,11 +1072,13 @@ public:
             m_bounds.right - insetX,
             m_bounds.bottom - insetY);
 
-        renderer.DrawLine(
-            PointF{chartRect.left, chartRect.bottom},
-            PointF{chartRect.right, chartRect.bottom},
-            baselineColor,
-            1.0f);
+        if (showBaseline) {
+            renderer.DrawLine(
+                PointF{chartRect.left, chartRect.bottom},
+                PointF{chartRect.right, chartRect.bottom},
+                baselineColor,
+                1.0f);
+        }
 
         if (m_points.size() < 2 || chartRect.Width() <= 1.0f || chartRect.Height() <= 1.0f) {
             return;
@@ -1049,13 +1104,51 @@ public:
             ? chartRect.Width() / static_cast<float>(m_points.size() - 1)
             : 0.0f;
 
-        std::vector<PointF> polyline;
-        polyline.reserve(m_points.size());
+        std::vector<PointF> rawPts;
+        rawPts.reserve(m_points.size());
         for (size_t i = 0; i < m_points.size(); ++i) {
             const float normalized = std::clamp((m_points[i] - minValue) / range, 0.0f, 1.0f);
             const float x = chartRect.left + static_cast<float>(i) * stepX;
             const float y = chartRect.bottom - normalized * chartRect.Height();
-            polyline.push_back(PointF{x, y});
+            rawPts.push_back(PointF{x, y});
+        }
+
+        std::vector<PointF> polyline;
+        if (smooth && rawPts.size() >= 3) {
+            const int sub = 6;
+            for (size_t i = 0; i + 1 < rawPts.size(); ++i) {
+                const PointF p0 = i == 0 ? rawPts[i] : rawPts[i - 1];
+                const PointF p1 = rawPts[i];
+                const PointF p2 = rawPts[i + 1];
+                const PointF p3 = (i + 2 < rawPts.size()) ? rawPts[i + 2] : rawPts[i + 1];
+                for (int k = 0; k < sub; ++k) {
+                    const float t = static_cast<float>(k) / static_cast<float>(sub);
+                    const float t2 = t * t;
+                    const float t3 = t2 * t;
+                    const float cx = 0.5f * ((2.0f * p1.x) + (-p0.x + p2.x) * t +
+                                             (2.0f * p0.x - 5.0f * p1.x + 4.0f * p2.x - p3.x) * t2 +
+                                             (-p0.x + 3.0f * p1.x - 3.0f * p2.x + p3.x) * t3);
+                    const float cy = 0.5f * ((2.0f * p1.y) + (-p0.y + p2.y) * t +
+                                             (2.0f * p0.y - 5.0f * p1.y + 4.0f * p2.y - p3.y) * t2 +
+                                             (-p0.y + 3.0f * p1.y - 3.0f * p2.y + p3.y) * t3);
+                    polyline.push_back(PointF{cx, std::clamp(cy, chartRect.top, chartRect.bottom)});
+                }
+            }
+            polyline.push_back(rawPts.back());
+        } else {
+            polyline = std::move(rawPts);
+        }
+
+        if (areaFill && polyline.size() >= 2) {
+            std::vector<PointF> poly = polyline;
+            poly.push_back(PointF{polyline.back().x, chartRect.bottom});
+            poly.push_back(PointF{polyline.front().x, chartRect.bottom});
+            renderer.FillPolygonLinearGradient(
+                poly,
+                chartRect.top,
+                chartRect.bottom,
+                Color{lineColor.r, lineColor.g, lineColor.b, 0.28f},
+                Color{lineColor.r, lineColor.g, lineColor.b, 0.0f});
         }
 
         renderer.DrawPolyline(polyline, lineColor, ScaleValue(strokeWidth));

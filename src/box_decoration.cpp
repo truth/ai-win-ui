@@ -38,6 +38,7 @@ void DrawBoxDecoration(IRenderer& renderer, const Rect& bounds, const BoxDecorat
     const bool hasRadius = !d.radius.IsZero();
     const bool uniformRadius = d.radius.IsUniform();
     const bool hasGradient = d.gradient.enabled;
+    const bool hasBackdropBlur = d.backdropBlur > 0.5f;
     const bool hasBackground = d.background.a > 0.0f || hasGradient;
     const bool hasBorder = !d.border.IsZero() && d.border.color.a > 0.0f;
 
@@ -50,6 +51,11 @@ void DrawBoxDecoration(IRenderer& renderer, const Rect& bounds, const BoxDecorat
             d.shadow.offsetY,
             d.shadow.blur,
             WithOpacity(d.shadow.color, d.opacity));
+    }
+
+    // Real-time backdrop blur behind frosted surface fill.
+    if (hasBackdropBlur) {
+        renderer.FillBackdropBlur(bounds, d.radius, d.backdropBlur);
     }
 
     if (hasGradient) {

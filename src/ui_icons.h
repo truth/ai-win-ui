@@ -276,6 +276,42 @@ public:
         if (iconName == "sidebar") {
             return "M3 4h18v16H3z M9 4v16";
         }
+        if (iconName == "bar-chart") {
+            return "M12 20V10 M18 20V4 M6 20v-4";
+        }
+        if (iconName == "shopping-bag") {
+            return "M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z M3 6h18 M16 10a4 4 0 0 1-8 0";
+        }
+        if (iconName == "megaphone") {
+            return "M3 11v2a1 1 0 0 0 1 1h2l5 4V6L6 10H4a1 1 0 0 0-1 1z M15 8.83a5 5 0 0 1 0 6.34 M18 6a9 9 0 0 1 0 12";
+        }
+        if (iconName == "layers") {
+            return "M12 2L2 7l10 5 10-5-10-5z M2 17l10 5 10-5 M2 12l10 5 10-5";
+        }
+        if (iconName == "trending-down") {
+            return "M23 18l-9.5-9.5-5 5L1 6 M17 18h6v-6";
+        }
+        if (iconName == "sparkles") {
+            return "M12 3l1.5 4.5L18 9l-4.5 1.5L12 15l-1.5-4.5L6 9l4.5-1.5z M19 16l.75 2.25L22 19l-2.25.75L19 22l-.75-2.25L16 19l2.25-.75z";
+        }
+        if (iconName == "arrow-left") {
+            return "M19 12H5 M12 19l-7-7 7-7";
+        }
+        if (iconName == "map-pin") {
+            return "M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z M12 10a3 3 0 1 0 0-6 3 3 0 0 0 0 6z";
+        }
+        if (iconName == "truck") {
+            return "M1 3h15v13H1z M16 8h4l3 3v5h-7V8z M5.5 18.5a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5z M18.5 18.5a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5z";
+        }
+        if (iconName == "printer") {
+            return "M6 9V2h12v7 M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2 M6 14h12v8H6z";
+        }
+        if (iconName == "rotate-ccw") {
+            return "M1 4v6h6 M3.51 15a9 9 0 1 0 2.13-9.36L1 10";
+        }
+        if (iconName == "edit") {
+            return "M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7 M18.5 2.5a2.12 2.12 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z";
+        }
         // Fallback: circle
         return "M12 4a8 8 0 1 0 0 16 8 8 0 1 0 0-16z";
     }

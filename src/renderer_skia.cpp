@@ -16,6 +16,7 @@
 #include "include/core/SkPaint.h"
 #include "include/core/SkPath.h"
 #include "include/core/SkPathEffect.h"
+#include "include/core/SkPixmap.h"
 #include "include/core/SkPoint.h"
 #include "include/core/SkRRect.h"
 #include "include/core/SkRegion.h"
@@ -29,6 +30,7 @@
 #include "include/core/SkTypes.h"
 #include "include/effects/SkDashPathEffect.h"
 #include "include/effects/SkGradientShader.h"
+#include "include/effects/SkImageFilters.h"
 #include "include/utils/SkParsePath.h"
 
 #include "modules/svg/include/SkSVGDOM.h"
@@ -123,6 +125,8 @@ public:
         m_dashEffectCache.clear();
         m_shadowCache.clear();
         m_svgPathCache.clear();
+        m_backdropScratch.reset();
+        m_backdropBlurred.reset();
         ReleasePresentSurface();
     }
 
@@ -185,7 +189,7 @@ public:
 
         canvas->resetMatrix();
         canvas->restoreToCount(1);
-        if (HasDirtyRect() && m_presentMode == PresentMode::Hwnd && !m_surfaceNeedsFullPaint) {
+        if (HasDirtyRect() && !m_surfaceNeedsFullPaint) {
             const auto& dirtyRects = GetDirtyRects();
             canvas->save();
             if (dirtyRects.size() <= 1) {
@@ -424,6 +428,141 @@ public:
                 canvas->drawRect(shadowRect, paint);
             }
         }
+    }
+
+    void FillBackdropBlur(const Rect& rect, const CornerRadius& radii, float blurRadius) override {
+        if (blurRadius <= 0.5f || rect.right <= rect.left || rect.bottom <= rect.top) {
+            return;
+        }
+        if (!IntersectsDirtyRect(rect)) {
+            return;
+        }
+        SkCanvas* canvas = Canvas();
+        if (!canvas || !m_surface || m_width == 0 || m_height == 0) {
+            return;
+        }
+
+        const float sigma = std::clamp(blurRadius * 0.5f, 0.5f, 36.0f);
+        SkIRect cardIRect = ToSkRect(rect).roundOut();
+        if (!cardIRect.intersect(SkIRect::MakeWH(static_cast<int>(m_width), static_cast<int>(m_height)))) {
+            return;
+        }
+
+        SkIRect srcIRect = cardIRect;
+        if (HasDirtyRect()) {
+            SkIRect clipIRect = canvas->getDeviceClipBounds();
+            const int pad = static_cast<int>(std::ceil(sigma * 2.5f)) + 2;
+            clipIRect.outset(pad, pad);
+            if (!clipIRect.intersect(cardIRect)) {
+                return;
+            }
+            srcIRect = clipIRect;
+        }
+
+        SkPixmap fullPixmap;
+        if (!m_surface->peekPixels(&fullPixmap)) {
+            return;
+        }
+        SkPixmap subPixmap;
+        if (!fullPixmap.extractSubset(&subPixmap, srcIRect)) {
+            return;
+        }
+        sk_sp<SkImage> srcImg = SkImages::RasterFromPixmap(subPixmap, nullptr, nullptr);
+        if (!srcImg) {
+            return;
+        }
+
+        const int scale = (sigma >= 4.0f) ? 4 : ((sigma >= 2.0f) ? 2 : 1);
+        const int smallW = std::max(1, (srcIRect.width() + scale - 1) / scale);
+        const int smallH = std::max(1, (srcIRect.height() + scale - 1) / scale);
+
+        if (!m_backdropScratch || m_backdropScratch->width() < smallW || m_backdropScratch->height() < smallH) {
+            const int allocW = std::max(smallW, m_backdropScratch ? m_backdropScratch->width() : 0);
+            const int allocH = std::max(smallH, m_backdropScratch ? m_backdropScratch->height() : 0);
+            m_backdropScratch = SkSurfaces::Raster(SkImageInfo::MakeN32Premul(allocW, allocH));
+        }
+        if (!m_backdropBlurred || m_backdropBlurred->width() < smallW || m_backdropBlurred->height() < smallH) {
+            const int allocW = std::max(smallW, m_backdropBlurred ? m_backdropBlurred->width() : 0);
+            const int allocH = std::max(smallH, m_backdropBlurred ? m_backdropBlurred->height() : 0);
+            m_backdropBlurred = SkSurfaces::Raster(SkImageInfo::MakeN32Premul(allocW, allocH));
+        }
+        if (!m_backdropScratch || !m_backdropBlurred) {
+            return;
+        }
+
+        const SkIRect smallIRect = SkIRect::MakeWH(smallW, smallH);
+        const SkRect smallRect = SkRect::MakeWH(static_cast<float>(smallW), static_cast<float>(smallH));
+
+        {
+            SkCanvas* sc = m_backdropScratch->getCanvas();
+            sc->save();
+            sc->clipRect(smallRect);
+            SkPaint copyPaint;
+            copyPaint.setBlendMode(SkBlendMode::kSrc);
+            sc->drawImageRect(
+                srcImg.get(),
+                smallRect,
+                SkSamplingOptions(SkFilterMode::kLinear),
+                &copyPaint);
+            sc->restore();
+        }
+        srcImg.reset();
+
+        SkPixmap scratchFull;
+        SkPixmap scratchSub;
+        if (!m_backdropScratch->peekPixels(&scratchFull) ||
+            !scratchFull.extractSubset(&scratchSub, smallIRect)) {
+            return;
+        }
+        sk_sp<SkImage> smallSnap = SkImages::RasterFromPixmap(scratchSub, nullptr, nullptr);
+        if (!smallSnap) {
+            return;
+        }
+
+        {
+            SkCanvas* bc = m_backdropBlurred->getCanvas();
+            bc->save();
+            bc->clipRect(smallRect);
+            bc->clear(SK_ColorTRANSPARENT);
+            const float smallSigma = std::max(0.5f, sigma / static_cast<float>(scale));
+            sk_sp<SkImageFilter> filter = SkImageFilters::Blur(smallSigma, smallSigma, SkTileMode::kClamp, nullptr);
+            if (!filter) {
+                bc->restore();
+                return;
+            }
+            SkPaint blurPaint;
+            blurPaint.setImageFilter(std::move(filter));
+            bc->drawImage(
+                smallSnap.get(),
+                0.0f,
+                0.0f,
+                SkSamplingOptions(SkFilterMode::kLinear),
+                &blurPaint);
+            bc->restore();
+        }
+        smallSnap.reset();
+
+        SkPixmap blurredFull;
+        SkPixmap blurredSub;
+        if (!m_backdropBlurred->peekPixels(&blurredFull) ||
+            !blurredFull.extractSubset(&blurredSub, smallIRect)) {
+            return;
+        }
+        sk_sp<SkImage> blurredSnap = SkImages::RasterFromPixmap(blurredSub, nullptr, nullptr);
+        if (!blurredSnap) {
+            return;
+        }
+
+        canvas->save();
+        canvas->clipRRect(ToSkRRect(rect, radii), true);
+        canvas->drawImageRect(
+            blurredSnap.get(),
+            smallRect,
+            SkRect::Make(srcIRect),
+            SkSamplingOptions(SkFilterMode::kLinear),
+            nullptr,
+            SkCanvas::kFast_SrcRectConstraint);
+        canvas->restore();
     }
 
     void DrawRect(const Rect& rect, const Color& color, float strokeWidth) override {
@@ -816,6 +955,15 @@ public:
         if (!image) {
             return nullptr;
         }
+        if (image->width() > 0 && image->height() > 0) {
+            if (sk_sp<SkSurface> decoded = SkSurfaces::Raster(
+                    SkImageInfo::MakeN32Premul(image->width(), image->height()))) {
+                decoded->getCanvas()->drawImage(image.get(), 0.0f, 0.0f);
+                if (sk_sp<SkImage> raster = decoded->makeImageSnapshot()) {
+                    image = std::move(raster);
+                }
+            }
+        }
 
         return std::make_shared<SkiaBitmapResource>(std::move(image));
     }
@@ -926,6 +1074,8 @@ private:
 
     void ReleasePresentSurface() {
         m_surface.reset();
+        m_backdropScratch.reset();
+        m_backdropBlurred.reset();
         if (m_memDC) {
             if (m_oldBitmap) {
                 SelectObject(m_memDC, m_oldBitmap);
@@ -1347,6 +1497,8 @@ private:
     HBITMAP m_oldBitmap = nullptr;
     void* m_dibBits = nullptr;
     sk_sp<SkSurface> m_surface;
+    sk_sp<SkSurface> m_backdropScratch;
+    sk_sp<SkSurface> m_backdropBlurred;
     sk_sp<SkFontMgr> m_fontMgr;
     sk_sp<SkTypeface> m_defaultTypeface;
     // Declared AFTER m_fontMgr and m_defaultTypeface so cached blobs release before COM/FontMgr teardown.
@@ -1356,7 +1508,7 @@ private:
     TextBlobCacheKey m_blobLookupKey;
     std::unordered_map<FontMetricsCacheKey, CachedFontMetrics, FontMetricsCacheKeyHash> m_fontMetricsCache;
     std::unordered_map<uint64_t, sk_sp<SkPathEffect>> m_dashEffectCache;
-    SkSamplingOptions m_bitmapSampling{SkFilterMode::kLinear, SkMipmapMode::kLinear};
+    SkSamplingOptions m_bitmapSampling{SkFilterMode::kLinear, SkMipmapMode::kNone};
     struct SvgCacheEntry {
         std::string key;
         SvgHandle handle;

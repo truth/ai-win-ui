@@ -43,6 +43,7 @@ struct BoxDecoration {
     BorderSpec border{};
     CornerRadius radius{};
     float opacity = 1.0f;
+    float backdropBlur = 0.0f;
     LinearGradientSpec gradient{};
     SoftShadowSpec shadow{};
     std::vector<ai_win_ui::TransitionDef> transitions;

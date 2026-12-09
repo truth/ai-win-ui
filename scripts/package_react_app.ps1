@@ -13,7 +13,7 @@
 #>
 [CmdletBinding()]
 param(
-    [ValidateSet("showcase", "stock", "student", "office2016")]
+    [ValidateSet("showcase", "stock", "student", "office2016", "nexora")]
     [string]$App = "stock",
 
     [ValidateSet("zip", "exe", "both")]
@@ -156,6 +156,8 @@ if (-not $SkipBunBuild) {
             "react/demos/student_dashboard/index.tsx"
         } elseif ($App -eq "office2016") {
             "react/demos/office_2016_demo/index.tsx"
+        } elseif ($App -eq "nexora") {
+            "react/demos/nexora_glass_dashboard/index.tsx"
         } else {
             "react/demos/react_showcase.tsx"
         }
@@ -165,6 +167,8 @@ if (-not $SkipBunBuild) {
             "resource/react/student_dashboard.bundle.js"
         } elseif ($App -eq "office2016") {
             "resource/react/office_2016_demo.bundle.js"
+        } elseif ($App -eq "nexora") {
+            "resource/react/nexora_glass_dashboard.bundle.js"
         } else {
             "resource/react/react_demo.bundle.js"
         }
@@ -181,6 +185,8 @@ $bundleSource = if ($App -eq "stock") {
     Join-Path $RepoRoot "resource\react\student_dashboard.bundle.js"
 } elseif ($App -eq "office2016") {
     Join-Path $RepoRoot "resource\react\office_2016_demo.bundle.js"
+} elseif ($App -eq "nexora") {
+    Join-Path $RepoRoot "resource\react\nexora_glass_dashboard.bundle.js"
 } else {
     Join-Path $RepoRoot "resource\react\react_demo.bundle.js"
 }
@@ -194,6 +200,8 @@ $exeFileName = if ($App -eq "stock") {
     "student_dashboard.exe"
 } elseif ($App -eq "office2016") {
     "office_2016_demo.exe"
+} elseif ($App -eq "nexora") {
+    "nexora_glass_dashboard.exe"
 } else {
     "react_demo.exe"
 }

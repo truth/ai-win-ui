@@ -77,6 +77,12 @@ public:
         Layered = 3,
     };
 
+    enum class WindowBackdropRequest : uint8_t {
+        Unspecified = 0,
+        None = 1,
+        Acrylic = 2,
+    };
+
     virtual ~UIElement() = default;
 
     // Optional stable id for measure dumps / automation (layout name= / id=).
@@ -105,6 +111,8 @@ public:
     HitTestRole GetHitTestRole() const { return m_hitTestRole; }
     void SetWindowChromeRequest(WindowChromeRequest request) { m_windowChromeRequest = request; }
     WindowChromeRequest GetWindowChromeRequest() const { return m_windowChromeRequest; }
+    void SetWindowBackdropRequest(WindowBackdropRequest request) { m_windowBackdropRequest = request; }
+    WindowBackdropRequest GetWindowBackdropRequest() const { return m_windowBackdropRequest; }
     Size DesiredSize() const { return m_desiredSize; }
     void SetMargin(const Thickness& margin) { m_margin = margin; }
     const Thickness& Margin() const { return m_margin; }
@@ -738,6 +746,7 @@ protected:
     // Window & Chrome Integration
     HitTestRole                             m_hitTestRole = HitTestRole::Default;
     WindowChromeRequest                     m_windowChromeRequest = WindowChromeRequest::Unspecified;
+    WindowBackdropRequest                   m_windowBackdropRequest = WindowBackdropRequest::Unspecified;
 
     // Styling
     ComponentStyle                          m_style{};

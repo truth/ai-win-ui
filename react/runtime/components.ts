@@ -21,6 +21,7 @@ export interface CommonProps {
   styleRef?: string;
   hitTest?: "default" | "caption" | "client";
   windowChrome?: "system" | "custom" | "layered";
+  windowBackdrop?: "none" | "acrylic";
 }
 
 export interface PanelProps extends CommonProps {
@@ -33,6 +34,8 @@ export interface PanelProps extends CommonProps {
   cornerRadius?: number;
   background?: ColorInput;
   borderColor?: ColorInput;
+  backdropBlur?: number;
+  backgroundImage?: string;
   shadowBlur?: number;
   shadowOffsetX?: number;
   shadowOffsetY?: number;
@@ -335,6 +338,68 @@ export interface ImageProps extends CommonProps {
   stretch?: "fill" | "uniform" | "uniformToFill";
 }
 
+export interface ChartSeriesConfig {
+  name?: string;
+  type: "line" | "bar" | "area" | "pie" | "donut" | "radar";
+  values: number[];
+  color?: string;
+  sliceColors?: string[];
+  smooth?: boolean;
+  areaGradient?: boolean;
+  barRadius?: number;
+  showPoints?: boolean;
+}
+
+export interface ChartDataConfig {
+  categories?: string[];
+  series: ChartSeriesConfig[];
+  background?: string;
+  borderColor?: string;
+  gridColor?: string;
+  axisColor?: string;
+  textColor?: string;
+  tooltipBackground?: string;
+  cornerRadius?: number;
+  strokeWidth?: number;
+  fontSize?: number;
+  showLegend?: boolean;
+  showGrid?: boolean;
+  showTooltip?: boolean;
+  smooth?: boolean;
+  dashedGrid?: boolean;
+  showAxes?: boolean;
+  innerRadiusRatio?: number;
+  centerTitle?: string;
+  centerValue?: string;
+  yMin?: number;
+  yMax?: number;
+}
+
+export interface ChartProps extends CommonProps {
+  data?: ChartDataConfig;
+  chartDataJson?: string;
+  background?: ColorInput;
+  borderColor?: ColorInput;
+  textColor?: ColorInput;
+  cornerRadius?: number;
+  strokeWidth?: number;
+  fontSize?: number;
+}
+
+export interface SparklineChartProps extends CommonProps {
+  points?: number[];
+  sparklineValuesJson?: string;
+  background?: ColorInput;
+  borderColor?: ColorInput;
+  lineColor?: ColorInput;
+  baselineColor?: ColorInput;
+  cornerRadius?: number;
+  strokeWidth?: number;
+  smooth?: boolean;
+  areaFill?: boolean;
+  showBaseline?: boolean;
+}
+
 export interface SpacerProps {
   width?: number;
   height?: number;
@@ -366,6 +431,8 @@ declare global {
       FinancialChart: FinancialChartProps;
       CircularProgress: CircularProgressProps;
       Image: ImageProps;
+      Chart: ChartProps;
+      SparklineChart: SparklineChartProps;
     }
   }
 }
@@ -391,6 +458,22 @@ export const TreeItem = "TreeItem" as unknown as ComponentFn<TreeItemProps>;
 export const FinancialChart = "FinancialChart" as unknown as ComponentFn<FinancialChartProps>;
 export const CircularProgress = "CircularProgress" as unknown as ComponentFn<CircularProgressProps>;
 export const Image = "Image" as unknown as ComponentFn<ImageProps>;
+
+export function Chart(props: ChartProps) {
+  const { data, ...rest } = props;
+  return createElement("Chart", {
+    ...rest,
+    chartDataJson: data ? JSON.stringify(data) : props.chartDataJson,
+  });
+}
+
+export function SparklineChart(props: SparklineChartProps) {
+  const { points, ...rest } = props;
+  return createElement("SparklineChart", {
+    ...rest,
+    sparklineValuesJson: points ? JSON.stringify(points) : props.sparklineValuesJson,
+  });
+}
 
 export function Spacer(props: SpacerProps) {
   return createElement("Panel", {

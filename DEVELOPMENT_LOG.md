@@ -1,5 +1,19 @@
 # 开发日志
 
+## 2026-12-09
+
+- **Nexora 玻璃感无边框仪表盘、订单详情页与 Skia 分层局部重绘优化**（分支 `feature/nexora-glass-dashboard`）
+  - **引擎级毛玻璃与无边框能力扩展 ([`src/renderer_skia.cpp`](src/renderer_skia.cpp), [`src/ui_host.cpp`](src/ui_host.cpp), [`src/window_chrome.cpp`](src/window_chrome.cpp), [`src/ui_panels.h`](src/ui_panels.h), [`src/ui_chart.h`](src/ui_chart.h), [`src/ui_icons.h`](src/ui_icons.h))**：
+    1. 新增 `backdropBlur` 实时背景模糊（Skia 端采用 1/4 尺度降采样 + 脏矩形裁剪 + 零拷贝 `SkPixmap` 子集包装 + 复用离屏表面）、`Panel::backgroundImage`（预光栅化解码 + 禁用多余软件 Mipmap）及 `windowBackdrop="acrylic"` 桌面亚克力透视模式；
+    2. 为 `PresentMode::Layered` 窗口打通 Skia 脏矩形局部重绘（保留逐像素透明 `ULW_ALPHA` 18dp 圆角与柔和外阴影，消除鼠标移动触发的全屏重绘）；
+    3. 扩展 `Chart` 五轴 `Radar` 雷达图、`SparklineChart` `smooth`/`areaFill`/`showBaseline`，并补充 12 个业务与订单矢量图标；在 React 协议与运行时（`src/react/`, `react/runtime/`）暴露 `<Chart>` 与 `<SparklineChart>`。
+  - **Nexora React JSX 应用与订单详情 (`react/demos/nexora_glass_dashboard/`)**：
+    1. 完成主仪表盘（侧边栏 + 3D 星球挂件、无边框顶栏及「流光毛玻璃 / 桌面透视」一键切换、4 张 KPI 指标卡、营收趋势双面积图、用户来源占比环形图、项目进度条、最近订单筛选表、分组柱状图+五轴雷达图）；
+    2. 补齐 `OrderDetailView` 订单详情页（面包屑 `← 返回`、4 步进度条、带实时图表缩略图的商品清单及金额明细、收货地址、三段式物流时间线、支付信息及打印/退款/备注操作），与「最近订单」及侧边栏「订单管理」联动。
+  - **构建、打包与回归验证 ([`scripts/run_nexora_react.ps1`](scripts/run_nexora_react.ps1), [`scripts/package_react_app.ps1`](scripts/package_react_app.ps1), [`samples/react_unit_test/main.cpp`](samples/react_unit_test/main.cpp))**：
+    - Debug & Release 双配置编译通过，`react_unit_test.exe` **7/7 PASS**（Debug & Release）、`skia_unit_test.exe` **4/4 PASS**、`run_ci_local.ps1 -SkipBuild` **7/7 PASS**（`CI PASSED`）；
+    - 归档设计文档至 [`doc/plan/2026-12-09-nexora-glassmorphism-dashboard.md`](doc/plan/2026-12-09-nexora-glassmorphism-dashboard.md)。
+
 ## 2026-12-06
 
 - **Office 2016 (Word 2016) 高保真样式 Demo 与矢量图标库扩展**（分支 `feature/office-2016-demo`）

@@ -10,6 +10,11 @@ enum class WindowChromeMode {
     Layered, // custom chrome + WS_EX_LAYERED / per-pixel alpha present
 };
 
+enum class WindowBackdropMode {
+    None,
+    Acrylic, // DWM / SetWindowCompositionAttribute real translucent frosted backdrop
+};
+
 struct WindowChromeHitRegion {
     RECT rect{};
     bool caption = false;
@@ -22,6 +27,10 @@ class WindowChrome {
 public:
     void SetMode(WindowChromeMode mode);
     WindowChromeMode Mode() const { return m_mode; }
+    void SetBackdropMode(WindowBackdropMode mode) { m_backdropMode = mode; }
+    WindowBackdropMode BackdropMode() const { return m_backdropMode; }
+    bool HasAcrylicBackdrop() const { return m_backdropMode == WindowBackdropMode::Acrylic; }
+    bool ApplyBackdrop(HWND hwnd);
     bool IsCustom() const {
         return m_mode == WindowChromeMode::Custom || m_mode == WindowChromeMode::Layered;
     }
@@ -66,6 +75,7 @@ private:
     LRESULT HitTestResizeBorder(const RECT& bounds, POINT pt, bool maximized) const;
 
     WindowChromeMode m_mode = WindowChromeMode::System;
+    WindowBackdropMode m_backdropMode = WindowBackdropMode::None;
     UINT m_dpi = 96;
     int m_fallbackCaptionHeightDip = 40;
     std::vector<WindowChromeHitRegion> m_hitRegions;

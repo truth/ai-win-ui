@@ -131,6 +131,54 @@ bool WindowChrome::InitializeDwm(HWND hwnd) {
     return true;
 }
 
+bool WindowChrome::ApplyBackdrop(HWND hwnd) {
+    if (!hwnd) {
+        return false;
+    }
+
+    struct AccentPolicy {
+        int accentState;
+        int accentFlags;
+        DWORD gradientColor;
+        int animationId;
+    };
+    struct WindowCompositionAttribData {
+        int attrib;
+        PVOID pvData;
+        SIZE_T cbData;
+    };
+    using FnSetWindowCompositionAttribute = BOOL(WINAPI*)(HWND, WindowCompositionAttribData*);
+
+    HMODULE user32 = GetModuleHandleW(L"user32.dll");
+    auto setWca = user32
+        ? reinterpret_cast<FnSetWindowCompositionAttribute>(
+              GetProcAddress(user32, "SetWindowCompositionAttribute"))
+        : nullptr;
+
+    if (m_backdropMode == WindowBackdropMode::Acrylic && !IsLayered()) {
+        MARGINS fullGlass{-1, -1, -1, -1};
+        DwmExtendFrameIntoClientArea(hwnd, &fullGlass);
+
+        if (setWca) {
+            // Light frosted tint in ABGR (0xAABBGGRR): alpha=0x78 (~47%), light ice white-blue
+            AccentPolicy accent{4 /* ACCENT_ENABLE_ACRYLICBLURBEHIND */, 2, 0x78FFF8F4u, 0};
+            WindowCompositionAttribData data{19 /* WCA_ACCENT_POLICY */, &accent, sizeof(accent)};
+            setWca(hwnd, &data);
+        }
+        return true;
+    }
+
+    if (setWca) {
+        AccentPolicy accent{0 /* ACCENT_DISABLED */, 0, 0, 0};
+        WindowCompositionAttribData data{19 /* WCA_ACCENT_POLICY */, &accent, sizeof(accent)};
+        setWca(hwnd, &data);
+    }
+    if (IsCustom() && !IsLayered()) {
+        InitializeDwm(hwnd);
+    }
+    return true;
+}
+
 int WindowChrome::ResizeBorderPx() const {
     const int frame = GetSystemMetricsForDpi(SM_CXFRAME, m_dpi);
     const int padded = GetSystemMetricsForDpi(SM_CXPADDEDBORDER, m_dpi);
