@@ -28,3 +28,4 @@
 - `.\build\Debug\react_unit_test.exe` & `.\build\Release\react_unit_test.exe`：**7/7 PASS**。
 - `.\build\Release\skia_unit_test.exe`：**4/4 PASS**。
 - `.\scripts\run_ci_local.ps1 -SkipBuild`：**7/7 PASS**（耗时 `60.9s`，`CI PASSED`）。
+
